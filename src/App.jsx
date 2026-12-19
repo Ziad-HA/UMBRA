@@ -15,6 +15,10 @@ function readSavedSlugs() {
   try { const value = JSON.parse(localStorage.getItem('umbra-wishlist') || '[]'); return Array.isArray(value) ? [...new Set(value.filter(v => typeof v === 'string'))] : [] } catch { return [] }
 }
 
+function readRecentSlugs() {
+  try { const value = JSON.parse(localStorage.getItem('umbra-recent') || '[]'); return Array.isArray(value) ? [...new Set(value.filter(v => typeof v === 'string'))].slice(0, 4) : [] } catch { return [] }
+}
+
 function readCart() {
   try {
     const saved = JSON.parse(localStorage.getItem('umbra-cart') || '[]')
@@ -37,6 +41,9 @@ export default function App() {
   const [path, setPath] = useState(window.location.pathname)
   const [cart, setCart] = useState(readCart)
   const [wishlist, setWishlist] = useState(readSavedSlugs)
+  const [recentSlugs, setRecentSlugs] = useState(readRecentSlugs)
+  const [cartOpen, setCartOpen] = useState(false)
+  const [toast, setToast] = useState('')
 
   useEffect(() => {
     try { localStorage.setItem('umbra-wishlist', JSON.stringify(wishlist)) } catch {}
@@ -46,6 +53,23 @@ export default function App() {
     try { localStorage.setItem('umbra-cart', JSON.stringify(cart)) } catch {}
   }, [cart])
 
+  useEffect(() => {
+    try { localStorage.setItem('umbra-recent', JSON.stringify(recentSlugs.slice(0, 4))) } catch {}
+  }, [recentSlugs])
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = window.setTimeout(() => setToast(''), 2600)
+    return () => window.clearTimeout(timer)
+  }, [toast])
+
+  useEffect(() => {
+    const match = path.match(/^\/product\/([^/]+)/)
+    if (match) setRecentSlugs(current => [match[1], ...current.filter(slug => slug !== match[1])].slice(0, 4))
+    const titles = { '/': 'UMBRA — Streetwear cut from the dark', '/shop': 'Shop the Drop — UMBRA', '/cart': 'Shopping Bag — UMBRA', '/wishlist': 'Saved Pieces — UMBRA', '/about': 'Our Story — UMBRA', '/lookbook': 'Lookbook — UMBRA', '/checkout': 'Demo Checkout — UMBRA' }
+    document.title = titles[path] || (match ? match[1].replaceAll('-', ' ') + ' — UMBRA' : 'Page not found — UMBRA')
+  }, [path])
+
   const cartCount = useMemo(() => cart.reduce((sum, item) => sum + item.quantity, 0), [cart])
   const addToCart = useCallback((product, size) => {
     if (!size) return
@@ -53,9 +77,11 @@ export default function App() {
       const key = product.slug + ':' + size
       const existing = current.find(item => item.key === key)
       return existing
-        ? current.map(item => item.key === key ? { ...item, quantity: item.quantity + 1 } : item)
+        ? current.map(item => item.key === key ? { ...item, quantity: Math.min(99, item.quantity + 1) } : item)
         : [...current, { key, slug: product.slug, name: product.name, note: product.note, price: product.price, size, quantity: 1 }]
     })
+    setCartOpen(true)
+    setToast(product.name + ' added to your bag')
   }, [])
   const updateQuantity = useCallback((key, quantity) => {
     setCart(current => quantity < 1 ? current.filter(item => item.key !== key) : current.map(item => item.key === key ? { ...item, quantity } : item))
@@ -93,6 +119,15 @@ export default function App() {
   }, [pct])
 
   useEffect(() => {
+    if (!cartOpen) return
+    const old = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const key = e => { if (e.key === 'Escape') setCartOpen(false) }
+    document.addEventListener('keydown', key)
+    return () => { document.body.style.overflow = old; document.removeEventListener('keydown', key) }
+  }, [cartOpen])
+
+  useEffect(() => {
     if (!menu) return
     const old = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -103,7 +138,7 @@ export default function App() {
 
   const home = path === '/'
   const links = [['/shop', 'Shop'], ['/lookbook', 'Lookbook'], ['/about', 'About']]
-  const pageProps = { path, navigate, cart, addToCart, updateQuantity, removeFromCart, clearCart, wishlist, toggleWishlist }
+  const pageProps = { path, navigate, cart, addToCart, updateQuantity, removeFromCart, clearCart, wishlist, toggleWishlist, recentSlugs }
 
   return <>
     <a className="skip" href="#main-content">Skip to content</a>
@@ -115,7 +150,7 @@ export default function App() {
       <div className="nav-actions">
         <AppLink to="/wishlist" className="nav-wishlist" aria-label={'Wishlist, ' + wishlist.length + ' saved items'}>Saved <span>{wishlist.length}</span></AppLink>
         <AppLink to="/shop" className="nav-shop">Shop the drop <span>↗</span></AppLink>
-        <AppLink to="/cart" className="nav-cart" aria-label={'Shopping bag, ' + cartCount + ' items'}>Bag <span>{cartCount}</span></AppLink>
+        <AppLink to="/cart" className="nav-cart" aria-label={'Shopping bag, ' + cartCount + ' items'} onClick={e => { e.preventDefault(); setCartOpen(true) }}>Bag <span>{cartCount}</span></AppLink>
       </div>
       <button type="button" className={'nav-burger' + (menu ? ' open' : '')} aria-expanded={menu} aria-controls="site-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(v => !v)}><i /><i /></button>
     </header>
@@ -123,5 +158,11 @@ export default function App() {
     <main id="main-content" key={path}>{home ? <><Hero onReady={setPct} /><Sections /></> : <Pages {...pageProps} />}</main>
     <SiteFooter />
     {home && <Sound />}
+    <div className={'cart-drawer-backdrop' + (cartOpen ? ' is-open' : '')} onClick={() => setCartOpen(false)} aria-hidden={!cartOpen} />
+    <aside className={'cart-drawer' + (cartOpen ? ' is-open' : '')} role="dialog" aria-modal="true" aria-label="Shopping bag" aria-hidden={!cartOpen}>
+      <div className="cart-drawer-head"><div><p className="label">UMBRA / Your selection</p><h2>Shopping bag <span>{cartCount}</span></h2></div><button type="button" className="drawer-close" onClick={() => setCartOpen(false)} aria-label="Close shopping bag">×</button></div>
+      {!cart.length ? <div className="drawer-empty"><p className="label">Your bag is empty.</p><button type="button" className="text-link" onClick={() => { setCartOpen(false); navigate('/shop') }}>Explore the drop ↗</button></div> : <><div className="cart-drawer-items">{cart.map(item => <article className="drawer-item" key={item.key}><div><strong>{item.name}</strong><p>{item.size} / {item.price}</p><div className="drawer-qty"><button type="button" aria-label={'Decrease '+item.name} disabled={item.quantity <= 1} onClick={() => updateQuantity(item.key,item.quantity-1)}>−</button><span>{item.quantity}</span><button type="button" aria-label={'Increase '+item.name} disabled={item.quantity >= 99} onClick={() => updateQuantity(item.key,item.quantity+1)}>＋</button><button type="button" className="drawer-remove" onClick={() => removeFromCart(item.key)}>Remove</button></div></div><b>{item.price}</b></article>)}</div><div className="cart-drawer-foot"><p><span>Subtotal</span><strong>EGP {cart.reduce((sum,item)=>sum+(Number(String(item.price).replace(/[^0-9]/g,''))||0)*item.quantity,0).toLocaleString('en-US')}</strong></p><button type="button" className="solid-btn" onClick={() => { setCartOpen(false); navigate('/cart') }}>View bag & checkout ↗</button></div></>}
+    </aside>
+    <div className={'site-toast' + (toast ? ' is-visible' : '')} role="status" aria-live="polite">{toast}</div>
   </>
 }
