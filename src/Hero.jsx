@@ -166,6 +166,9 @@ export default function Hero({ onReady }) {
         const exact = Math.min(L.length - 1, Math.max(0, state.f))
         const lo = Math.floor(exact)
         const frac = exact - lo
+        // Frames are very dark (mean ~8-27/255); lift them so the hoodie
+        // reads clearly against the black stage throughout the scrub.
+        ctx.filter = 'brightness(1.6) contrast(1.06)'
         const a = pick(lo)
         if (a) drawCover(ctx, a, w, h)
         if (frac > 0.01 && lo < L.length - 1) {
@@ -176,6 +179,7 @@ export default function Hero({ onReady }) {
             ctx.globalAlpha = 1
           }
         }
+        ctx.filter = 'none'
       }
       redraw.current = render
       const size = () => {
@@ -215,17 +219,18 @@ export default function Hero({ onReady }) {
       }
 
       const last = Math.max(1, frames.current.length - 1)
-      const mobile = window.innerWidth < 760
 
+      // No GSAP pin: the hero is CSS-sticky inside a tall wrapper, so it
+      // can never scroll away and leave an empty spacer behind. Scrolling
+      // through the wrapper (380% desktop / 260% mobile of travel) scrubs
+      // the frame sequence.
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
-          trigger: root.current,
+          trigger: root.current.parentElement,
           start: 'top top',
-          end: mobile ? '+=170%' : '+=220%',
-          pin: true,
+          end: 'bottom bottom',
           scrub: 0.5,
-          anticipatePin: 1,
         },
       })
 
@@ -234,15 +239,17 @@ export default function Hero({ onReady }) {
       tl.to(bar.current, { scaleX: 1, duration: 10 }, 0)
       tl.to('.hero-intro', { opacity: 0, duration: 0.6 }, 0)
 
-      // Captions overlap on the way in/out so the pinned hero never sits
-      // empty: something meaningful is on screen for the whole scrub.
-      tl.to('.hero-cap.a', { opacity: 0, y: -40, duration: 0.7, ease: 'power3.in' }, 2.0)
+      // Long cinematic scrub: the 3D rotation unfolds slowly over the full
+      // pin distance. Captions are spread across the whole timeline and
+      // overlap on the way in/out, so the hero never sits empty while the
+      // frames turn: a 0-3.4, b 3.0-7.0, c 6.8-10.
+      tl.to('.hero-cap.a', { opacity: 0, y: -40, duration: 0.8, ease: 'power3.in' }, 2.6)
       const cap = (sel, at, hold) => {
-        tl.fromTo(sel, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, at)
-        tl.to(sel, { opacity: 0, y: -40, duration: 0.7, ease: 'power3.in' }, at + hold)
+        tl.fromTo(sel, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, at)
+        tl.to(sel, { opacity: 0, y: -40, duration: 0.8, ease: 'power3.in' }, at + hold)
       }
-      cap('.hero-cap.b', 2.3, 3.4)
-      tl.fromTo('.hero-cap.c', { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.8, ease: 'power3.out' }, 6.2)
+      cap('.hero-cap.b', 3.0, 3.2)
+      tl.fromTo('.hero-cap.c', { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.9, ease: 'power3.out' }, 6.8)
 
       render()
       ScrollTrigger.refresh()
@@ -253,6 +260,7 @@ export default function Hero({ onReady }) {
   )
 
   return (
+    <div className="hero-scroll">
     <section className="hero" ref={root} aria-label="UMBRA introduction">
       <canvas ref={canvas} role="img" aria-label="A black UMBRA hoodie turning in the dark" />
       <div className="hero-vignette" />
@@ -283,5 +291,6 @@ export default function Hero({ onReady }) {
       </div>
       <div className="hero-progress"><i ref={bar} /></div>
     </section>
+    </div>
   )
 }

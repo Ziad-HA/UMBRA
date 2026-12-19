@@ -1030,3 +1030,21 @@ body::after {
   .look-panel { min-height: 232px; }
   .lookbook-tile, .tile-2, .tile-3, .tile-4 { min-height: 208px; }
 }
+
+/* Hero scroll fix: sticky hero inside a tall wrapper (no GSAP pin spacer,
+   so no empty black void), lighter vignette so the hoodie stays visible.
+   Wrapper height = 100svh hero + scroll travel (380% desktop / 260% phone). */
+.hero-scroll { position: relative; height: 480svh; }
+.hero { position: sticky; top: 0; height: 100svh; }
+.hero-vignette {
+  background:
+    radial-gradient(95% 75% at 50% 46%, transparent 55%, rgba(7, 7, 6, 0.38) 100%),
+    linear-gradient(to bottom, rgba(7, 7, 6, 0.35), transparent 18%, transparent 76%, rgba(11, 11, 10, 0.55));
+}
+@media (max-width: 760px) {
+  .hero-scroll { height: 360svh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll { height: auto; }
+  .hero { position: relative; height: auto; }
+}
