@@ -24,7 +24,7 @@ function Garment({ shape }) {
     {shape === 'hoodie' && <><path d="M38 24 Q50 44 62 24 M45 36 V50 M55 36 V50 M36 68 H64 L67 82 H33 Z" fill="none" /></>}
   </svg>
 }
-function ProductCard({ product, navigate, wishlist = [], toggleWishlist }) {
+function ProductCard({ product, navigate, wishlist = [], toggleWishlist, onQuickView }) {
   const saved = wishlist.includes(product.slug)
   return <article className="store-card">
     <button type="button" className={'wishlist-toggle' + (saved ? ' is-saved' : '')} aria-label={saved ? 'Remove from saved pieces' : 'Save this piece'} aria-pressed={saved} onClick={() => toggleWishlist?.(product.slug)}>{saved ? '♥' : '♡'}</button>
@@ -32,22 +32,27 @@ function ProductCard({ product, navigate, wishlist = [], toggleWishlist }) {
       <div className="store-card-media"><span className="label store-card-index">{product.tag || product.category}</span><Garment shape={product.shape} /><span className="store-card-cta">View piece <b>↗</b></span></div>
       <div className="store-card-meta"><div><h3>{product.name}</h3><p>{product.note}</p></div><strong>{product.price}</strong></div>
     </a>
+    {onQuickView && <button type="button" className="quick-view-button" onClick={() => onQuickView(product)}>Quick view ↗</button>}
   </article>
 }
 function PageHead({ eyebrow, title, copy }) {
   return <header className="page-head"><p className="label">{eyebrow}</p><h1 className="display">{title}</h1>{copy && <p className="page-intro">{copy}</p>}</header>
 }
-function Shop({ navigate, wishlist, toggleWishlist }) {
+function Shop({ navigate, wishlist, toggleWishlist, addToCart, recentSlugs = [] }) {
   const [category, setCategory] = useState('All')
   const [sort, setSort] = useState('featured')
+  const [quickProduct, setQuickProduct] = useState(null)
+  const [quickSize, setQuickSize] = useState('')
   const filtered = PRODUCTS.filter(p => category === 'All' || p.category === category)
   const items = [...filtered].sort((a, b) => sort === 'price-low' ? priceValue(a.price) - priceValue(b.price) : sort === 'price-high' ? priceValue(b.price) - priceValue(a.price) : sort === 'name' ? a.name.localeCompare(b.name) : 0)
-  const cardProps = { navigate, wishlist, toggleWishlist }
+  const cardProps = { navigate, wishlist, toggleWishlist, onQuickView: product => { setQuickProduct(product); setQuickSize('') } }
   return <div className="inner-page shop-page">
     <PageHead eyebrow="Season 01 / The collection" title={<>The<br/><em>Drop.</em></>} copy="Uniforms for the hours that belong to you. Explore the first UMBRA collection." />
     <div className="shop-toolbar"><Countdown to={DROP_DATE} /><div className="filters" aria-label="Filter products">{CATEGORIES.map(c => <button key={c} type="button" className={category === c ? 'active' : ''} aria-pressed={category === c} onClick={() => setCategory(c)}>{c}</button>)}</div></div>
     <div className="shop-results-bar"><p className="label results-count">{String(items.length).padStart(2,'0')} pieces / {category}</p><label className="sort-control">Sort by <select value={sort} onChange={e => setSort(e.target.value)}><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select></label></div>
     <div className="store-grid">{items.map(p => <ProductCard key={p.slug} product={p} {...cardProps} />)}</div>
+    {recentSlugs.length > 0 && <section className="recently-viewed"><div className="section-head"><h2 className="display">Recently<br/>viewed.</h2></div><div className="store-grid">{recentSlugs.map(slug => PRODUCTS.find(product => product.slug === slug)).filter(Boolean).map(product => <ProductCard key={product.slug} product={product} {...cardProps}/>)}</div></section>}
+    {quickProduct && <div className="quick-view-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setQuickProduct(null) }}><section className="quick-view" role="dialog" aria-modal="true" aria-labelledby="quick-view-title"><button type="button" className="drawer-close" aria-label="Close quick view" onClick={() => setQuickProduct(null)}>×</button><div className="quick-view-art"><Garment shape={quickProduct.shape}/></div><div className="quick-view-info"><p className="label">{quickProduct.category} / Season 01</p><h2 id="quick-view-title" className="display">{quickProduct.name}</h2><strong>{quickProduct.price}</strong><p>{quickProduct.note}</p><p className="label">Choose size</p><div className="product-sizes">{quickProduct.sizes.map(size => <button type="button" key={size} className={quickSize === size ? 'selected' : ''} aria-pressed={quickSize === size} onClick={() => setQuickSize(size)}>{size}</button>)}</div><button type="button" className="solid-btn" disabled={!quickSize} onClick={() => { addToCart(quickProduct, quickSize); setQuickProduct(null); setQuickSize('') }}>Add to bag ↗</button><button type="button" className="text-link" onClick={() => { navigate('/product/' + quickProduct.slug); setQuickProduct(null) }}>View full details</button></div></section></div>}
   </div>
 }
 function Product({ slug, navigate, addToCart, wishlist, toggleWishlist }) {
@@ -66,6 +71,7 @@ function Product({ slug, navigate, addToCart, wishlist, toggleWishlist }) {
         <div className="product-rule" />
         <button type="button" className={'product-save' + (wishlist.includes(product.slug) ? ' is-saved' : '')} aria-pressed={wishlist.includes(product.slug)} onClick={() => toggleWishlist(product.slug)}>{wishlist.includes(product.slug) ? '♥ Saved to wishlist' : '♡ Save to wishlist'}</button>
         <p className="label">Select size</p><div className="product-sizes">{product.sizes.map(s=><button type="button" key={s} className={size===s?'selected':''} aria-pressed={size===s} onClick={()=>{setSize(s);setAdded(false)}}>{s}</button>)}</div>
+        <details className="size-guide"><summary>Size guide <span>＋</span></summary><div className="size-guide-table"><table><thead><tr><th>Size</th><th>Chest</th><th>Length</th></tr></thead><tbody><tr><td>S</td><td>56 cm</td><td>68 cm</td></tr><tr><td>M</td><td>59 cm</td><td>71 cm</td></tr><tr><td>L</td><td>62 cm</td><td>74 cm</td></tr><tr><td>XL</td><td>65 cm</td><td>77 cm</td></tr></tbody></table><p>Illustrative measurements for this portfolio demo. Final sizing may vary by product.</p></div></details>
         <button type="button" className="solid-btn order-link" disabled={!size} onClick={add}>{!size ? 'Choose a size first' : added ? 'Added to bag ✓' : 'Add to bag'} <span>＋</span></button>
         <p className="label order-feedback" role="status">{added ? 'Added to your shopping bag.' : 'Choose your size, then add this piece to your bag.'}</p>
         <button type="button" className="text-link product-continue" onClick={()=>navigate('/cart')}>View shopping bag ↗</button>
@@ -132,16 +138,16 @@ function Lookbook({ navigate }) {
     <div className="lookbook-cta"><p className="label">Season 01 / Available now</p><h2 className="display">Find your<br/>uniform.</h2><button className="solid-btn" onClick={()=>navigate('/shop')}>Explore the drop ↗</button></div>
   </div>
 }
-export default function Pages({ path, navigate, cart, addToCart, updateQuantity, removeFromCart, wishlist = [], toggleWishlist = () => {} }) {
+export default function Pages({ path, navigate, cart, addToCart, updateQuantity, removeFromCart, wishlist = [], toggleWishlist = () => {}, recentSlugs = [] }) {
   const productMatch = path.match(/^\/product\/([^/]+)\/?$/)
-  if (path === '/shop' || path === '/shop/') return <Shop navigate={navigate} wishlist={wishlist} toggleWishlist={toggleWishlist}/>
+  if (path === '/shop' || path === '/shop/') return <Shop navigate={navigate} wishlist={wishlist} toggleWishlist={toggleWishlist} addToCart={addToCart} recentSlugs={recentSlugs}/>
   if (path === '/wishlist' || path === '/wishlist/') return <Wishlist navigate={navigate} wishlist={wishlist} toggleWishlist={toggleWishlist}/>
   if (path === '/cart' || path === '/cart/') return <Cart cart={cart} navigate={navigate} updateQuantity={updateQuantity} removeFromCart={removeFromCart}/>
   if (path === '/checkout' || path === '/checkout/') return <Checkout cart={cart} navigate={navigate}/>
   if (path === '/about' || path === '/about/') return <About/>
   if (path === '/lookbook' || path === '/lookbook/') return <Lookbook navigate={navigate}/>
   if (productMatch) return <Product slug={productMatch[1]} navigate={navigate} addToCart={addToCart} wishlist={wishlist} toggleWishlist={toggleWishlist}/>
-  return <div className="inner-page not-found"><p className="label">404 / Page not found</p><h1 className="display">Wrong<br/>turn.</h1><button className="solid-btn" onClick={()=>navigate('/')}>Back home ↗</button></div>
+  return <div className="inner-page not-found"><p className="label">404 / Page not found</p><h1 className="display">Wrong<br/>turn.</h1><p className="page-intro">This page does not exist. The collection is still waiting.</p><div className="not-found-actions"><button className="solid-btn" onClick={()=>navigate('/')}>Back home ↗</button><button className="text-link" onClick={()=>navigate('/shop')}>Explore the drop</button></div></div>
 }
 function Wishlist({ navigate, wishlist, toggleWishlist }) {
   const items = PRODUCTS.filter(product => wishlist.includes(product.slug))
