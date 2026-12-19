@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { ORDER } from './config.js'
 
 export default function ProductModal({ product, art, onClose }) {
   const sizes = product.sizes || ['S', 'M', 'L', 'XL']
@@ -33,17 +32,7 @@ export default function ProductModal({ product, art, onClose }) {
     }
   }, [onClose])
 
-  const message = `Hi UMBRA — I'd like to order: ${product.name} / ${product.note} / Size ${size} / ${product.price}`
-  const href = ORDER.whatsapp
-    ? `https://wa.me/${ORDER.whatsapp}?text=${encodeURIComponent(message)}`
-    : `https://ig.me/m/${ORDER.instagram}`
 
-  const onOrder = (e) => {
-    if (!size) { e.preventDefault(); return }
-    if (!ORDER.whatsapp) {
-      navigator.clipboard?.writeText(message).then(() => setCopied(true)).catch(() => {})
-    }
-  }
 
   return (
     <div className="modal" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -79,21 +68,8 @@ export default function ProductModal({ product, art, onClose }) {
             </div>
           </fieldset>
 
-          <a
-            className="order-btn"
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-disabled={!size}
-            onClick={onOrder}
-          >
-            {size ? (ORDER.whatsapp ? 'Order on WhatsApp' : 'Order on Instagram') : 'Select a size'}
-          </a>
-          <p className="modal-hint label" role="status">
-            {copied
-              ? 'Order details copied — paste them in the DM.'
-              : ORDER.whatsapp ? 'Opens WhatsApp with your order.' : 'Opens a DM and copies your order.'}
-          </p>
+          <a className="order-btn" href="/shop" data-route="true" onClick={onClose}>Explore the shop ↗</a>
+          <p className="modal-hint label" role="status">Portfolio preview only. Add pieces to your bag from the shop.</p>
         </div>
       </div>
     </div>
