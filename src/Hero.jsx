@@ -222,9 +222,9 @@ export default function Hero({ onReady }) {
         scrollTrigger: {
           trigger: root.current,
           start: 'top top',
-          end: mobile ? '+=260%' : '+=380%',
+          end: mobile ? '+=170%' : '+=220%',
           pin: true,
-          scrub: 0.6,
+          scrub: 0.5,
           anticipatePin: 1,
         },
       })
@@ -234,14 +234,15 @@ export default function Hero({ onReady }) {
       tl.to(bar.current, { scaleX: 1, duration: 10 }, 0)
       tl.to('.hero-intro', { opacity: 0, duration: 0.6 }, 0)
 
-      // Headline is on screen from the first frame, then leaves; the others arrive in turn.
-      tl.to('.hero-cap.a', { opacity: 0, y: -40, duration: 0.8, ease: 'power3.in' }, 1.1)
+      // Captions overlap on the way in/out so the pinned hero never sits
+      // empty: something meaningful is on screen for the whole scrub.
+      tl.to('.hero-cap.a', { opacity: 0, y: -40, duration: 0.7, ease: 'power3.in' }, 2.0)
       const cap = (sel, at, hold) => {
-        tl.fromTo(sel, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, at)
-        tl.to(sel, { opacity: 0, y: -40, duration: 0.8, ease: 'power3.in' }, at + hold)
+        tl.fromTo(sel, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, at)
+        tl.to(sel, { opacity: 0, y: -40, duration: 0.7, ease: 'power3.in' }, at + hold)
       }
-      cap('.hero-cap.b', 3.6, 2.4)
-      tl.fromTo('.hero-cap.c', { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 1, ease: 'power3.out' }, 8.2)
+      cap('.hero-cap.b', 2.3, 3.4)
+      tl.fromTo('.hero-cap.c', { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.8, ease: 'power3.out' }, 6.2)
 
       render()
       ScrollTrigger.refresh()

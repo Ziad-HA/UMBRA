@@ -31,7 +31,7 @@ function Garment({ shape }) {
 function ProductCard({ product, navigate, wishlist = [], toggleWishlist, onQuickView }) {
   const saved = wishlist.includes(product.slug)
   return <article className="store-card">
-    <button type="button" className={'wishlist-toggle' + (saved ? ' is-saved' : '')} aria-label={saved ? `Remove ${product.name} from saved pieces` : `Save ${product.name}`} aria-pressed={saved} onClick={() => toggleWishlist?.(product.slug)}>{saved ? '♥' : '♡'}</button>
+    <button type="button" className={'wishlist-toggle' + (saved ? ' is-saved' : '')} aria-label={saved ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`} aria-pressed={saved} onClick={() => toggleWishlist?.(product.slug)}>{saved ? '♥' : '♡'}</button>
     <a href={`/product/${product.slug}`} data-route="true" className="store-card-link" onClick={(e) => { e.preventDefault(); navigate(`/product/${product.slug}`) }}>
       <div className="store-card-media"><span className="label store-card-index">{product.tag || product.category}</span><Garment shape={product.shape} /><span className="store-card-cta">View piece <b>↗</b></span></div>
       <div className="store-card-meta"><div><h3>{product.name}</h3><p>{product.note}</p></div><strong>{product.price}</strong></div>
@@ -81,7 +81,7 @@ function Product({ slug, navigate, addToCart, wishlist, toggleWishlist }) {
       <div className="product-details">
         <p className="label">{product.tag || 'Season 01'} / {product.category}</p><h1 className="display">{product.name}</h1><p className="product-price">{product.price}</p><p className="product-description">{product.note}. Designed for everyday rotation, built around a relaxed streetwear silhouette.</p>
         <div className="product-rule" />
-        <button type="button" className={'product-save' + (wishlist.includes(product.slug) ? ' is-saved' : '')} aria-pressed={wishlist.includes(product.slug)} onClick={() => toggleWishlist(product.slug)}>{wishlist.includes(product.slug) ? '♥ Saved to wishlist' : '♡ Save to wishlist'}</button>
+        <button type="button" className={'product-save' + (wishlist.includes(product.slug) ? ' is-saved' : '')} aria-pressed={wishlist.includes(product.slug)} onClick={() => toggleWishlist(product.slug)}>{wishlist.includes(product.slug) ? '♥ In your wishlist' : '♡ Add to wishlist'}</button>
         <p className="label">Select size</p><div className="product-sizes">{product.sizes.map(s=><button type="button" key={s} className={size===s?'selected':''} aria-pressed={size===s} onClick={()=>{setSize(s);setAdded(false)}}>{s}</button>)}</div>
         {product.sizes.length > 1 &&         <details className="size-guide"><summary>Size guide <span>＋</span></summary><div className="size-guide-table"><table><thead><tr><th>Size</th><th>Chest</th><th>Length</th></tr></thead><tbody><tr><td>S</td><td>56 cm</td><td>68 cm</td></tr><tr><td>M</td><td>59 cm</td><td>71 cm</td></tr><tr><td>L</td><td>62 cm</td><td>74 cm</td></tr><tr><td>XL</td><td>65 cm</td><td>77 cm</td></tr></tbody></table><p>Illustrative measurements for this portfolio demo. Final sizing may vary by product.</p></div></details>}
         <button type="button" className="solid-btn order-link" disabled={!size} onClick={add}>{!size ? 'Choose a size first' : added ? 'Added to bag ✓' : 'Add to bag'} <span>＋</span></button>
@@ -125,7 +125,7 @@ function Checkout({ cart, navigate }) {
     <div className="checkout-layout">
       <section className="checkout-form">
         <p className="label">01 / Test the experience</p>
-        <p className="product-description">Review your selection, then simulate completing the order. Nothing will be sent, charged, or saved as a real purchase.</p>
+        <p className="product-description">Review your selection, then simulate completing the order. Nothing will be sent, charged, or recorded as a real purchase.</p>
         <button className="solid-btn checkout-submit" type="button" onClick={() => setConfirmed(true)} disabled={confirmed}>{confirmed ? 'Demo completed ✓' : 'Simulate demo checkout'} <span>↗</span></button>
         <p className="label checkout-feedback" role="status">{confirmed ? 'Demo order complete. No real order or payment was created.' : 'Demo mode — no payment, external messages, or real orders.'}</p>
         {confirmed && <div className="cart-empty"><p className="label">Confirmation / Demo only</p><h2 className="display">Thank you<br/>for exploring.</h2><p className="cart-note">Reference: UMBRA-DEMO-001</p><button className="text-link" type="button" onClick={() => navigate('/shop')}>Continue exploring ↗</button></div>}
@@ -164,8 +164,8 @@ export default function Pages({ path, navigate, cart, addToCart, updateQuantity,
 function Wishlist({ navigate, wishlist, toggleWishlist }) {
   const items = PRODUCTS.filter(product => wishlist.includes(product.slug))
   return <div className="inner-page wishlist-page">
-    <PageHead eyebrow="Your selection / UMBRA" title={<>Saved<br/><em>Pieces.</em></>} copy="The pieces you want to keep close." />
-    {!items.length ? <div className="cart-empty"><p className="label">Nothing saved yet</p><h2 className="display">Keep what<br/>you love.</h2><button className="solid-btn" onClick={() => navigate('/shop')}>Explore the drop ↗</button></div> : <div className="store-grid">{items.map(product => <ProductCard key={product.slug} product={product} navigate={navigate} wishlist={wishlist} toggleWishlist={toggleWishlist}/>)}</div>}
+    <PageHead eyebrow="Your selection / UMBRA" title={<>Your<br/><em>Wishlist.</em></>} copy="The pieces you want to keep close." />
+    {!items.length ? <div className="cart-empty"><p className="label">Nothing in your wishlist yet</p><h2 className="display">Keep what<br/>you love.</h2><button className="solid-btn" onClick={() => navigate('/shop')}>Explore the drop ↗</button></div> : <div className="store-grid">{items.map(product => <ProductCard key={product.slug} product={product} navigate={navigate} wishlist={wishlist} toggleWishlist={toggleWishlist}/>)}</div>}
   </div>
 }
 function NewsletterSignup() {

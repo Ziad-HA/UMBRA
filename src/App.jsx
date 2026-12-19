@@ -74,7 +74,7 @@ export default function App() {
   useEffect(() => {
     const match = path.match(/^\/product\/([^/]+)/)
     if (match) setRecentSlugs(current => [match[1], ...current.filter(slug => slug !== match[1])].slice(0, 4))
-    const titles = { '/': 'UMBRA — Streetwear cut from the dark', '/shop': 'Shop the Drop — UMBRA', '/cart': 'Shopping Bag — UMBRA', '/wishlist': 'Saved Pieces — UMBRA', '/about': 'Our Story — UMBRA', '/lookbook': 'Lookbook — UMBRA', '/checkout': 'Demo Checkout — UMBRA' }
+    const titles = { '/': 'UMBRA — Streetwear cut from the dark', '/shop': 'Shop the Drop — UMBRA', '/cart': 'Shopping Bag — UMBRA', '/wishlist': 'Wishlist — UMBRA', '/about': 'Our Story — UMBRA', '/lookbook': 'Lookbook — UMBRA', '/checkout': 'Demo Checkout — UMBRA' }
     document.title = titles[path] || (match ? match[1].replaceAll('-', ' ') + ' — UMBRA' : 'Page not found — UMBRA')
   }, [path])
 
@@ -173,13 +173,13 @@ export default function App() {
       <AppLink to="/" className="nav-logo" aria-label="UMBRA home"><Logo /></AppLink>
       <nav className="nav-links" aria-label="Primary">{links.map(([to, label]) => <AppLink key={to} to={to} aria-current={path === to ? 'page' : undefined}>{label}</AppLink>)}</nav>
       <div className="nav-actions">
-        <AppLink to="/wishlist" className="nav-wishlist" aria-label={'Wishlist, ' + wishlist.length + ' saved items'}>Saved <span>{wishlist.length}</span></AppLink>
+        <AppLink to="/wishlist" className="nav-wishlist" aria-label={'Wishlist, ' + wishlist.length + ' items'}>Wishlist <span>{wishlist.length}</span></AppLink>
         <AppLink to="/shop" className="nav-shop">Shop the drop <span>↗</span></AppLink>
         <AppLink to="/cart" className="nav-cart" aria-label={'Shopping bag, ' + cartCount + ' items'} onClick={e => { e.preventDefault(); setCartOpen(true) }}>Bag <span>{cartCount}</span></AppLink>
       </div>
       <button type="button" className={'nav-burger' + (menu ? ' open' : '')} aria-expanded={menu} aria-controls="site-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(v => !v)}><i /><i /></button>
     </header>
-    <div id="site-menu" className={'menu' + (menu ? ' open' : '')}><nav aria-label="Mobile navigation"><AppLink to="/" onClick={() => setMenu(false)}>Home</AppLink>{links.map(([to, label]) => <AppLink key={to} to={to} onClick={() => setMenu(false)}>{label}</AppLink>)}<AppLink to="/wishlist" onClick={() => setMenu(false)}>Saved pieces ({wishlist.length})</AppLink><AppLink to="/cart" onClick={() => setMenu(false)}>Shopping bag ({cartCount})</AppLink></nav>{(SOCIAL.instagram || SOCIAL.tiktok) && <div className="menu-social">{SOCIAL.instagram && <a href={'https://instagram.com/' + SOCIAL.instagram} target="_blank" rel="noreferrer">Instagram</a>}{SOCIAL.tiktok && <a href={'https://tiktok.com/@' + SOCIAL.tiktok} target="_blank" rel="noreferrer">TikTok</a>}</div>}</div>
+    <div id="site-menu" className={'menu' + (menu ? ' open' : '')}><nav aria-label="Mobile navigation"><AppLink to="/" onClick={() => setMenu(false)}>Home</AppLink>{links.map(([to, label]) => <AppLink key={to} to={to} onClick={() => setMenu(false)}>{label}</AppLink>)}<AppLink to="/wishlist" onClick={() => setMenu(false)}>Wishlist ({wishlist.length})</AppLink><AppLink to="/cart" onClick={() => setMenu(false)}>Shopping bag ({cartCount})</AppLink></nav>{(SOCIAL.instagram || SOCIAL.tiktok) && <div className="menu-social">{SOCIAL.instagram && <a href={'https://instagram.com/' + SOCIAL.instagram} target="_blank" rel="noreferrer">Instagram</a>}{SOCIAL.tiktok && <a href={'https://tiktok.com/@' + SOCIAL.tiktok} target="_blank" rel="noreferrer">TikTok</a>}</div>}</div>
     <main id="main-content" key={path} tabIndex={-1}>{home ? <><Hero onReady={setPct} /><Sections /></> : <Pages {...pageProps} />}</main>
     <SiteFooter />
     {home && <Sound />}

@@ -943,3 +943,90 @@ body::after {
 .grid .card:nth-child(6) .card-media, .store-grid .store-card:nth-child(6) .store-card-media { background: radial-gradient(58% 42% at 56% 34%, rgba(154,139,116,0.16), transparent 70%), radial-gradient(85% 62% at 56% 34%, #1e1b18, var(--stage-2) 72%); }
 .grid .card:nth-child(even) .card-media svg, .store-grid .store-card:nth-child(even) .garment-art { transform: translateY(2%); }
 .grid .card:nth-child(3n) .card-media svg, .store-grid .store-card:nth-child(3n) .garment-art { width: 70%; }
+
+/* ============================================================
+   Sizing pass — kill the empty scroll.
+   Hero pin is shorter (see Hero.jsx) and every oversized
+   vertical rhythm below is tightened, desktop and phone.
+   ============================================================ */
+.hero { min-height: 480px; }
+.hero-cap h1, .hero-cap h2 { font-size: clamp(42px, 9vw, 132px); }
+.hero-cap.b { bottom: calc(10vh + env(safe-area-inset-bottom)); }
+.hero-cap.b h2 { font-size: clamp(30px, 5vw, 72px); }
+.hero-mark { margin-bottom: 16px; }
+.hero-cta { margin-top: 24px; }
+
+.section { padding: clamp(52px, 7.5vw, 104px) var(--pad); }
+.section-head { margin-bottom: clamp(24px, 4vw, 48px); padding-bottom: 16px; }
+.section-head h2 { font-size: clamp(38px, 6.5vw, 96px); }
+.countdown, .countdown-live { margin: -8px 0 clamp(20px, 3.5vw, 40px); }
+.manifesto-text { font-size: clamp(32px, 6vw, 88px); }
+.manifesto-sub { margin-top: clamp(20px, 3vw, 40px); }
+.look-panel { min-height: min(42vh, 440px); }
+.look-panel .inner span { font-size: clamp(40px, 7vw, 96px); }
+
+.inner-page { min-height: 0; padding: clamp(104px, 12vw, 160px) var(--pad) clamp(56px, 7vw, 88px); }
+.page-head h1 { font-size: clamp(52px, 9vw, 128px); }
+.about-statement { padding: clamp(36px, 5vw, 64px) 0; }
+.about-columns { padding: clamp(36px, 5vw, 64px) 0; gap: clamp(24px, 4vw, 50px); }
+.about-end { padding: clamp(40px, 6vw, 72px) 0 8px; }
+.about-statement h2, .about-columns h2, .about-end h2, .lookbook-cta h2 { font-size: clamp(40px, 6.5vw, 88px); }
+.lookbook-tile { min-height: clamp(240px, 34vw, 460px); }
+.tile-2, .tile-4 { min-height: clamp(200px, 26vw, 340px); }
+.tile-3 { min-height: clamp(200px, 26vw, 340px); }
+.lookbook-cta { margin-top: clamp(48px, 7vw, 88px); padding-top: 36px; }
+.recently-viewed { margin-top: clamp(48px, 7vw, 88px); padding-top: 32px; }
+.related-products { margin-top: clamp(48px, 7vw, 88px); }
+.cart-empty { padding: clamp(36px, 6vw, 72px) 0; }
+.cart-empty h2 { font-size: clamp(44px, 7vw, 88px); }
+.not-found .display { font-size: clamp(56px, 10vw, 132px); margin: 22px 0; }
+
+.site-footer { padding: clamp(44px, 6vw, 76px) var(--pad) calc(24px + env(safe-area-inset-bottom)); }
+.footer-bottom { margin-top: clamp(32px, 5vw, 64px); }
+.footer-logo { margin-bottom: 18px; }
+
+@media (max-width: 760px) {
+  .hero { min-height: 460px; }
+  .hero-cap { left: 20px; right: 20px; }
+  .hero-cap.a { top: 46%; }
+  .hero-cap.c { top: 48%; }
+  .hero-cap h1 { font-size: clamp(54px, 16vw, 84px); }
+  .hero-cap.c h2 { font-size: clamp(40px, 12.5vw, 64px); }
+  .hero-cap.b { bottom: calc(11vh + env(safe-area-inset-bottom)); }
+  .hero-cap.b h2 { font-size: clamp(34px, 10.5vw, 52px); }
+  .hero-cap p { margin-top: 12px; font-size: 15px; line-height: 1.55; }
+  .hero-sub { margin-top: 12px; font-size: 15px; }
+  .hero-cap.a .label { margin-bottom: 12px; }
+  .hero-mark { width: 42px; margin-bottom: 12px; }
+  .hero-cta { margin-top: 20px; gap: 10px; max-width: 300px; }
+  .hero-cta .solid-btn, .hero-cta .ghost-btn { min-height: 52px; }
+  .hero-intro { bottom: calc(20px + env(safe-area-inset-bottom)); }
+  .scroll-line { height: 32px; }
+
+  .section { padding: 48px 20px; }
+  .section-head { margin-bottom: 24px; gap: 12px; }
+  .section-head h2 { font-size: clamp(38px, 12vw, 58px); }
+  .manifesto-text { font-size: clamp(32px, 10vw, 48px); }
+  .look { gap: 12px; }
+  .look-panel { min-height: 264px; }
+  .look-panel .inner span { font-size: clamp(38px, 12vw, 56px); }
+
+  .inner-page { padding: 96px 18px 52px; }
+  .page-head h1 { font-size: clamp(48px, 15vw, 76px); }
+  .about-statement, .about-columns { padding: 32px 0; }
+  .about-end { padding: 36px 0 4px; }
+  .lookbook-tile, .tile-2, .tile-3, .tile-4 { min-height: 232px; }
+  .lookbook-cta { margin-top: 44px; padding-top: 30px; }
+  .recently-viewed, .related-products { margin-top: 48px; }
+  .cart-empty { padding: 36px 0; }
+  .site-footer { padding: 44px 20px calc(24px + env(safe-area-inset-bottom)); }
+  .footer-bottom { margin-top: 36px; }
+}
+@media (max-width: 380px) {
+  .hero-cap h1 { font-size: 52px; }
+  .hero-cap.c h2 { font-size: 40px; }
+  .section { padding: 42px 16px; }
+  .inner-page { padding: 92px 16px 48px; }
+  .look-panel { min-height: 232px; }
+  .lookbook-tile, .tile-2, .tile-3, .tile-4 { min-height: 208px; }
+}
