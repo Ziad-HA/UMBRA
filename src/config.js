@@ -1,8 +1,8 @@
 /* One place for everything you will want to change. */
 
 export const SOCIAL = {
-  instagram: 'nobi.builds', // TODO: swap for UMBRA's own handle
-  tiktok: 'nobi.builds', // TODO: swap for UMBRA's own handle
+  instagram: '', // Add the brand account when one exists
+  tiktok: '', // Add the brand account when one exists
 }
 
 export const ORDER = {
