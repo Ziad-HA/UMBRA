@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import Countdown from './Countdown.jsx'
-import { DROP_DATE, ORDER, SOCIAL } from './config.js'
+import { DROP_DATE, SOCIAL } from './config.js'
 
 const SHAPES = {
   hoodie: 'M34 24 Q35 7 50 6 Q65 7 66 24 L88 44 L92 78 L82 80 L74 56 L72 91 L28 91 L26 56 L18 80 L8 78 L12 44 Z',
@@ -93,33 +93,20 @@ function Cart({ cart, navigate, updateQuantity, removeFromCart }) {
 }
 
 function Checkout({ cart, navigate }) {
-  const [customer, setCustomer] = useState({name:'',phone:'',city:'',address:'',notes:''})
-  const [copied, setCopied] = useState(false)
-  const subtotal = cart.reduce((sum,item)=>sum+priceValue(item.price)*item.quantity,0)
-  const change = e => setCustomer(current=>({...current,[e.target.name]:e.target.value}))
-  const message = ['UMBRA ORDER','Name: '+customer.name,'Phone: '+customer.phone,'City: '+customer.city,'Address: '+customer.address,'Items:',...cart.map(item=>item.name+' / '+item.size+' × '+item.quantity+' / '+item.price),'Subtotal: '+formatPrice(subtotal),customer.notes ? 'Notes: '+customer.notes : ''].filter(Boolean).join('\n')
-  const submit = e => {
-    e.preventDefault()
-    if (!cart.length) return
-    navigator.clipboard?.writeText(message).then(()=>setCopied(true)).catch(()=>setCopied(false))
-    if (ORDER.whatsapp) window.open('https://wa.me/'+ORDER.whatsapp+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer')
-    else window.open('https://ig.me/m/'+ORDER.instagram,'_blank','noopener,noreferrer')
-  }
-  if (!cart.length) return <div className="inner-page not-found"><p className="label">Your bag is empty</p><h1 className="display">Nothing to<br/>check out.</h1><button className="solid-btn" onClick={()=>navigate('/shop')}>Explore the drop ↗</button></div>
+  const [confirmed, setConfirmed] = useState(false)
+  const subtotal = cart.reduce((sum, item) => sum + priceValue(item.price) * item.quantity, 0)
+  if (!cart.length) return <div className="inner-page not-found"><p className="label">Your bag is empty</p><h1 className="display">Nothing to<br/>check out.</h1><button className="solid-btn" onClick={() => navigate('/shop')}>Explore the drop ↗</button></div>
   return <div className="inner-page checkout-page">
-    <PageHead eyebrow="Almost yours / UMBRA" title={<>Check<br/><em>out.</em></>} copy="Add your delivery details. Your order summary will be prepared for confirmation."/>
+    <PageHead eyebrow="Portfolio preview / UMBRA" title={<>Demo<br/><em>checkout.</em></>} copy="Try the checkout flow safely. This is a portfolio demo, so no personal or delivery details are collected."/>
     <div className="checkout-layout">
-      <form className="checkout-form" onSubmit={submit}>
-        <p className="label">01 / Contact & delivery</p>
-        <label>Full name<input name="name" value={customer.name} onChange={change} autoComplete="name" required placeholder="Your name"/></label>
-        <label>Phone number<input name="phone" type="tel" value={customer.phone} onChange={change} autoComplete="tel" required placeholder="+20"/></label>
-        <label>City<input name="city" value={customer.city} onChange={change} autoComplete="address-level2" required placeholder="Your city"/></label>
-        <label>Full address<textarea name="address" value={customer.address} onChange={change} autoComplete="street-address" required rows="3" placeholder="Street, building, floor..."/></label>
-        <label>Order notes <span className="optional">(optional)</span><textarea name="notes" value={customer.notes} onChange={change} rows="2" placeholder="Anything we should know?"/></label>
-        <button className="solid-btn checkout-submit" type="submit">Prepare order <span>↗</span></button>
-        <p className="label checkout-feedback" role="status">{copied ? 'Order details copied. Paste them into the chat to confirm.' : 'No payment is taken on this website. Your order is confirmed with the team.'}</p>
-      </form>
-      <aside className="checkout-summary"><p className="label">02 / Your order</p>{cart.map(item=><div className="checkout-line" key={item.key}><span>{item.name} <small>{item.size} × {item.quantity}</small></span><strong>{formatPrice(priceValue(item.price)*item.quantity)}</strong></div>)}<div className="checkout-total"><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div><p className="cart-note">Delivery cost and availability will be confirmed before payment.</p><button type="button" className="text-link" onClick={()=>navigate('/cart')}>Edit bag</button></aside>
+      <section className="checkout-form">
+        <p className="label">01 / Test the experience</p>
+        <p className="product-description">Review your selection, then simulate completing the order. Nothing will be sent, charged, or saved as a real purchase.</p>
+        <button className="solid-btn checkout-submit" type="button" onClick={() => setConfirmed(true)} disabled={confirmed}>{confirmed ? 'Demo completed ✓' : 'Simulate demo checkout'} <span>↗</span></button>
+        <p className="label checkout-feedback" role="status">{confirmed ? 'Demo order complete. No real order or payment was created.' : 'Demo mode — no payment, external messages, or real orders.'}</p>
+        {confirmed && <div className="cart-empty"><p className="label">Confirmation / Demo only</p><h2 className="display">Thank you<br/>for exploring.</h2><p className="cart-note">Reference: UMBRA-DEMO-001</p><button className="text-link" type="button" onClick={() => navigate('/shop')}>Continue exploring ↗</button></div>}
+      </section>
+      <aside className="checkout-summary"><p className="label">02 / Your selection</p>{cart.map(item=><div className="checkout-line" key={item.key}><span>{item.name} <small>{item.size} × {item.quantity}</small></span><strong>{formatPrice(priceValue(item.price)*item.quantity)}</strong></div>)}<div className="checkout-total"><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div><p className="cart-note">All products and prices shown are sample portfolio content.</p><button type="button" className="text-link" onClick={()=>navigate('/cart')}>Edit bag</button></aside>
     </div>
   </div>
 }
@@ -128,7 +115,7 @@ function About() {
     <PageHead eyebrow="The idea behind UMBRA" title={<>Made for<br/><em>the after.</em></>} copy="Not everything needs to be seen to be felt. UMBRA is a streetwear concept built around restraint, presence, and the hours after dark."/>
     <section className="about-statement"><p className="label">01 / The name</p><h2 className="display">UMBRA means<br/>the shadow.</h2><p>It is the shape that exists beside the light. We take that idea into everyday uniforms: quiet forms, considered details, and silhouettes that speak without shouting.</p></section>
     <section className="about-columns"><div><p className="label">02 / The uniform</p><h2 className="display">Less noise.<br/>More presence.</h2></div><p>Our direction is rooted in oversized streetwear, deep tones, and pieces made to move with you. The collection details, fabric weights, and production notes will be updated as each piece is finalized.</p></section>
-    <section className="about-end"><p className="label">03 / Season 01</p><h2 className="display">Stay in<br/>the shadows.</h2><a className="solid-btn" href={`https://instagram.com/${SOCIAL.instagram}`} target="_blank" rel="noreferrer">Follow the story ↗</a></section>
+    <section className="about-end"><p className="label">03 / Season 01</p><h2 className="display">Stay in<br/>the shadows.</h2>{SOCIAL.instagram && <a className="solid-btn" href={`https://instagram.com/${SOCIAL.instagram}`} target="_blank" rel="noreferrer">Follow the story ↗</a>}</section>
   </div>
 }
 function Lookbook({ navigate }) {
@@ -154,8 +141,8 @@ export function SiteFooter() {
     <div className="footer-top">
       <div className="footer-brand"><a className="footer-word display" href="/" data-route="true">UMBRA</a><p className="footer-tagline">Streetwear for after midnight.</p></div>
       <div className="footer-column"><p className="label">Explore</p><a href="/shop" data-route="true">Shop all pieces ↗</a><a href="/lookbook" data-route="true">Lookbook ↗</a><a href="/about" data-route="true">Our story ↗</a></div>
-      <div className="footer-column"><p className="label">Help</p><a href="/cart" data-route="true">Shopping bag ↗</a><a href="/checkout" data-route="true">Checkout ↗</a><a href={`https://instagram.com/${SOCIAL.instagram}`} target="_blank" rel="noreferrer">Contact us ↗</a></div>
-      <div className="footer-column"><p className="label">Follow the darkness</p><a href={`https://instagram.com/${SOCIAL.instagram}`} target="_blank" rel="noreferrer">Instagram ↗</a><a href={`https://tiktok.com/@${SOCIAL.tiktok}`} target="_blank" rel="noreferrer">TikTok ↗</a></div>
+      <div className="footer-column"><p className="label">Help</p><a href="/cart" data-route="true">Shopping bag ↗</a><a href="/checkout" data-route="true">Checkout ↗</a>{SOCIAL.instagram && <a href={`https://instagram.com/${SOCIAL.instagram}`} target="_blank" rel="noreferrer">Contact us ↗</a>}</div>
+      <div className="footer-column"><p className="label">Follow the darkness</p>{SOCIAL.instagram && <a href={`https://instagram.com/${SOCIAL.instagram}`} target="_blank" rel="noreferrer">Instagram ↗</a>}{SOCIAL.tiktok && <a href={`https://tiktok.com/@${SOCIAL.tiktok}`} target="_blank" rel="noreferrer">TikTok ↗</a>}</div>
     </div>
     <div className="footer-bottom label"><span>© 2026 UMBRA</span><span>Made for the hours that belong to you.</span><a href="/" data-route="true">Back to top ↑</a></div>
   </footer>
