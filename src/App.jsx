@@ -172,13 +172,27 @@ export default function App() {
       <AppLink to="/" className="nav-logo" aria-label="UMBRA home"><Logo /></AppLink>
       <nav className="nav-links" aria-label="Primary">{links.map(([to, label]) => <AppLink key={to} to={to} aria-current={path === to ? 'page' : undefined}>{label}</AppLink>)}</nav>
       <div className="nav-actions">
-        <AppLink to="/wishlist" className="nav-wishlist" aria-label={'Wishlist, ' + wishlist.length + ' items'}>Wishlist <span>{wishlist.length}</span></AppLink>
-        <AppLink to="/shop" className="nav-shop">Shop the drop <span>↗</span></AppLink>
-        <AppLink to="/cart" className="nav-cart" aria-label={'Shopping bag, ' + cartCount + ' items'} onClick={e => { e.preventDefault(); setCartOpen(true) }}>Bag <span>{cartCount}</span></AppLink>
+        <AppLink to="/wishlist" className="nav-wishlist" aria-current={path === '/wishlist' ? 'page' : undefined} aria-label={'Wishlist, ' + wishlist.length + ' items'}><span className="nav-action-label">Wishlist</span> <span className={'nav-badge' + (wishlist.length ? ' has-items' : '')}>{wishlist.length}</span></AppLink>
+        <AppLink to="/shop" className="nav-shop">Shop the drop <span aria-hidden="true">↗</span></AppLink>
+        <AppLink to="/cart" className="nav-cart" aria-label={'Shopping bag, ' + cartCount + ' items'} onClick={e => { e.preventDefault(); setCartOpen(true) }}><span className="nav-action-label">Bag</span> <span className={'nav-badge' + (cartCount ? ' has-items' : '')}>{cartCount}</span></AppLink>
       </div>
       <button type="button" className={'nav-burger' + (menu ? ' open' : '')} aria-expanded={menu} aria-controls="site-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(v => !v)}><i /><i /></button>
     </header>
-    <div id="site-menu" className={'menu' + (menu ? ' open' : '')}><nav aria-label="Mobile navigation"><AppLink to="/" onClick={() => setMenu(false)}>Home</AppLink>{links.map(([to, label]) => <AppLink key={to} to={to} onClick={() => setMenu(false)}>{label}</AppLink>)}<AppLink to="/wishlist" onClick={() => setMenu(false)}>Wishlist ({wishlist.length})</AppLink><AppLink to="/cart" onClick={() => setMenu(false)}>Shopping bag ({cartCount})</AppLink></nav>{(SOCIAL.instagram || SOCIAL.tiktok) && <div className="menu-social">{SOCIAL.instagram && <a href={'https://instagram.com/' + SOCIAL.instagram} target="_blank" rel="noreferrer">Instagram</a>}{SOCIAL.tiktok && <a href={'https://tiktok.com/@' + SOCIAL.tiktok} target="_blank" rel="noreferrer">TikTok</a>}</div>}</div>
+    <div id="site-menu" className={'menu' + (menu ? ' open' : '')} aria-hidden={!menu} inert={!menu}>
+      <p className="menu-eyebrow label">UMBRA — Season 01 / Alexandria</p>
+      <nav aria-label="Mobile navigation">
+        {[['/', 'Home'], ...links, ['/wishlist', 'Wishlist'], ['/cart', 'Shopping bag']].map(([to, label], i) => (
+          <AppLink key={to} to={to} aria-current={path === to ? 'page' : undefined} onClick={() => setMenu(false)}>
+            <span className="menu-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <span className="menu-label">{label}</span>
+            {to === '/wishlist' && <span className={'nav-badge' + (wishlist.length ? ' has-items' : '')}>{wishlist.length}</span>}
+            {to === '/cart' && <span className={'nav-badge' + (cartCount ? ' has-items' : '')}>{cartCount}</span>}
+            <span className="menu-arrow" aria-hidden="true">↗</span>
+          </AppLink>
+        ))}
+      </nav>
+      {(SOCIAL.instagram || SOCIAL.tiktok) && <div className="menu-social">{SOCIAL.instagram && <a href={'https://instagram.com/' + SOCIAL.instagram} target="_blank" rel="noreferrer">Instagram ↗</a>}{SOCIAL.tiktok && <a href={'https://tiktok.com/@' + SOCIAL.tiktok} target="_blank" rel="noreferrer">TikTok ↗</a>}</div>}
+    </div>
     <main id="main-content" key={path} tabIndex={-1}>{home ? <><Hero onReady={setPct} /><Sections /></> : <Pages {...pageProps} />}</main>
     <SiteFooter />
     <div className={'cart-drawer-backdrop' + (cartOpen ? ' is-open' : '')} onClick={() => setCartOpen(false)} aria-hidden={!cartOpen} />
