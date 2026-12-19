@@ -252,8 +252,8 @@ export default function Hero({ onReady }) {
         <p>Oversized silhouettes, dense fabric, nothing loud. Made to be worn at night and remembered by day.</p>
       </div>
       <div className="hero-cap c">
-        <h2 className="display">Drop 01<br />is live</h2>
-        <p className="label" style={{ color: 'var(--accent-lt)' }}>Scroll to enter</p>
+        <h2 className="display">Drop 01<br />preview</h2>
+        <p className="label" style={{ color: 'var(--accent-lt)' }}>Portfolio concept / Scroll to explore</p>
       </div>
 
       <div className="hero-intro">
