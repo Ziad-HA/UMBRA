@@ -1,97 +1,26 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import gsap from 'gsap'
+import { useCallback, useEffect, useState } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useGSAP } from '@gsap/react'
 import Hero from './Hero.jsx'
 import Sections from './Sections.jsx'
 import Sound from './Sound.jsx'
 import Cursor from './Cursor.jsx'
+import Pages, { SiteFooter } from './Pages.jsx'
 import { SOCIAL } from './config.js'
-
-gsap.registerPlugin(ScrollTrigger, useGSAP)
-
-function Loader({ pct, done }) {
-  const bar = useRef(null)
-  useGSAP(() => {
-    gsap.to(bar.current, { scaleX: pct, duration: 0.4, ease: 'power2.out' })
-  }, { dependencies: [pct] })
-  return (
-    <div className={`loader${done ? ' done' : ''}`} role="status" aria-live="polite">
-      <div className="loader-inner">
-        <div className="loader-word">UMBRA</div>
-        <div className="loader-bar"><i ref={bar} /></div>
-        <div className="loader-pct label">{Math.round(pct * 100)}%</div>
-      </div>
-    </div>
-  )
-}
-
+function AppLink({ to, children, ...props }) { return <a href={to} data-route="true" {...props}>{children}</a> }
 export default function App() {
-  const [pct, setPct] = useState(0)
-  const [done, setDone] = useState(false)
-  const [menu, setMenu] = useState(false)
-
-  const onReady = useCallback((p) => {
-    setPct(p)
-    if (p >= 1) setTimeout(() => { setDone(true); ScrollTrigger.refresh() }, 450)
-  }, [])
-
-  // Mobile menu: Esc closes, page scroll is locked while open.
-  useEffect(() => {
-    if (!menu) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    const onKey = (e) => e.key === 'Escape' && setMenu(false)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = prev
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [menu])
-
-  const go = () => setMenu(false)
-
-  return (
-    <>
-      <a className="skip" href="#drop">Skip to the drop</a>
-      <Loader pct={pct} done={done} />
-      <Cursor />
-      <header className="nav">
-        <a className="nav-logo" href="#top" aria-label="UMBRA home">UMBRA</a>
-        <nav className="nav-links" aria-label="Primary">
-          <a href="#drop">Drop</a>
-          <a href="#manifesto">Manifesto</a>
-          <a href="#lookbook">Lookbook</a>
-        </nav>
-        <button
-          type="button"
-          className={`nav-burger${menu ? ' open' : ''}`}
-          aria-expanded={menu}
-          aria-controls="menu"
-          aria-label={menu ? 'Close menu' : 'Open menu'}
-          onClick={() => setMenu((m) => !m)}
-        >
-          <i /><i />
-        </button>
-      </header>
-
-      <div id="menu" className={`menu${menu ? ' open' : ''}`}>
-        <nav aria-label="Mobile">
-          <a href="#drop" onClick={go}>Drop</a>
-          <a href="#manifesto" onClick={go}>Manifesto</a>
-          <a href="#lookbook" onClick={go}>Lookbook</a>
-        </nav>
-        <div className="menu-social">
-          <a href={`https://www.instagram.com/${SOCIAL.instagram}`} target="_blank" rel="noopener noreferrer" className="label">Instagram</a>
-          <a href={`https://www.tiktok.com/@${SOCIAL.tiktok}`} target="_blank" rel="noopener noreferrer" className="label">TikTok</a>
-        </div>
-      </div>
-
-      <main id="top">
-        <Hero onReady={onReady} />
-        <Sections />
-      </main>
-      <Sound />
-    </>
-  )
+ const [pct,setPct]=useState(0),[done,setDone]=useState(false),[menu,setMenu]=useState(false),[path,setPath]=useState(window.location.pathname)
+ const navigate=useCallback(to=>{if(!to)return;if(to!==window.location.pathname)window.history.pushState({},'',to);setPath(to);setMenu(false);window.scrollTo(0,0)},[])
+ useEffect(()=>{const pop=()=>{setPath(window.location.pathname);setMenu(false);window.scrollTo(0,0)};const click=e=>{const a=e.target.closest('a[data-route="true"]');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(a.getAttribute('href'))};window.addEventListener('popstate',pop);document.addEventListener('click',click);return()=>{window.removeEventListener('popstate',pop);document.removeEventListener('click',click)}},[navigate])
+ useEffect(()=>{if(pct>=1){const t=setTimeout(()=>{setDone(true);ScrollTrigger.refresh()},450);return()=>clearTimeout(t)}},[pct])
+ useEffect(()=>{if(!menu)return;const old=document.body.style.overflow;document.body.style.overflow='hidden';const key=e=>e.key==='Escape'&&setMenu(false);document.addEventListener('keydown',key);return()=>{document.body.style.overflow=old;document.removeEventListener('keydown',key)}},[menu])
+ const home=path==='/';const links=[['/shop','Shop'],['/lookbook','Lookbook'],['/about','About']]
+ return <>
+ <a className="skip" href="#main-content">Skip to content</a>
+ {home&&<div className={`loader${done?' done':''}`} role="status" aria-live="polite"><div className="loader-inner"><div className="loader-word">UMBRA</div><div className="loader-bar"><i style={{transform:`scaleX(${pct})`}}/></div><div className="loader-pct label">{Math.round(pct*100)}%</div></div></div>}
+ <Cursor/>
+ <header className="nav"><AppLink to="/" className="nav-logo" aria-label="UMBRA home">UMBRA</AppLink><nav className="nav-links" aria-label="Primary">{links.map(([to,label])=><AppLink key={to} to={to}>{label}</AppLink>)}</nav><AppLink to="/shop" className="nav-shop">Shop the drop <span>↗</span></AppLink><button type="button" className={`nav-burger${menu?' open':''}`} aria-expanded={menu} aria-controls="site-menu" aria-label={menu?'Close menu':'Open menu'} onClick={()=>setMenu(v=>!v)}><i/><i/></button></header>
+ <div id="site-menu" className={`menu${menu?' open':''}`}><nav aria-label="Mobile navigation"><AppLink to="/" onClick={()=>setMenu(false)}>Home</AppLink>{links.map(([to,label])=><AppLink key={to} to={to} onClick={()=>setMenu(false)}>{label}</AppLink>)}</nav><div className="menu-social"><a href={`https://instagram.com/${SOCIAL.instagram}`} target="_blank" rel="noreferrer">Instagram</a><a href={`https://tiktok.com/@${SOCIAL.tiktok}`} target="_blank" rel="noreferrer">TikTok</a></div></div>
+ <main id="main-content" key={path}>{home?<><Hero onReady={setPct}/><Sections/></>:<Pages path={path} navigate={navigate}/>}</main>
+ {!home&&<SiteFooter/>}{home&&<Sound/>}
+ </>
 }
