@@ -9,7 +9,7 @@ export default function Sound() {
 
   // The button only shows over the hero (or while sound is on) so it never covers products.
   useEffect(() => {
-    const check = () => setInHero(window.scrollY < window.innerHeight * 5.2)
+    const check = () => setInHero(window.scrollY < window.innerHeight * 4)
     check()
     window.addEventListener('scroll', check, { passive: true })
     return () => window.removeEventListener('scroll', check)
@@ -48,7 +48,7 @@ export default function Sound() {
     })
 
     const update = () => {
-      const p = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 5)))
+      const p = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 3.8)))
       lp.frequency.setTargetAtTime(160 + p * 520, ctx.currentTime, 0.3)
       master.gain.setTargetAtTime(0.05 + 0.07 * p, ctx.currentTime, 0.5)
     }

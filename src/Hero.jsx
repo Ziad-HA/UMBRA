@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
+import { LogoMark } from './Logo.jsx'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
-const HEAD_FRAMES = 24 // frames needed before the page unlocks
+const HEAD_FRAMES = 12 // frames needed before the page unlocks
 const CONCURRENCY = 6
 
 const loadImage = (url) =>
@@ -64,7 +65,7 @@ export default function Hero({ onReady }) {
   useEffect(() => {
     let cancelled = false
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const small = window.innerWidth < 760
+    const small = window.innerWidth < 760 || navigator.connection?.saveData
 
     const run = async () => {
       // Phones prefer the lighter /frames-m set; fall back to every 2nd desktop frame.
@@ -160,12 +161,25 @@ export default function Hero({ onReady }) {
         ctx.clearRect(0, 0, w, h)
         const L = frames.current
         if (!L.length) return drawPlaceholder(ctx, w, h, state.p)
-        const img = pick(Math.min(L.length - 1, Math.max(0, Math.round(state.f))))
-        if (img) drawCover(ctx, img, w, h)
+        // Crossfade between neighbouring frames so scrubbing feels like
+        // continuous motion instead of stepping through stills.
+        const exact = Math.min(L.length - 1, Math.max(0, state.f))
+        const lo = Math.floor(exact)
+        const frac = exact - lo
+        const a = pick(lo)
+        if (a) drawCover(ctx, a, w, h)
+        if (frac > 0.01 && lo < L.length - 1) {
+          const b = L[lo + 1] || pick(lo + 1)
+          if (b && b !== a) {
+            ctx.globalAlpha = frac
+            drawCover(ctx, b, w, h)
+            ctx.globalAlpha = 1
+          }
+        }
       }
       redraw.current = render
       const size = () => {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2)
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.75)
         cv.width = Math.round(cv.clientWidth * dpr)
         cv.height = Math.round(cv.clientHeight * dpr)
         render()
@@ -208,7 +222,7 @@ export default function Hero({ onReady }) {
         scrollTrigger: {
           trigger: root.current,
           start: 'top top',
-          end: mobile ? '+=320%' : '+=480%',
+          end: mobile ? '+=260%' : '+=380%',
           pin: true,
           scrub: 0.6,
           anticipatePin: 1,
@@ -243,6 +257,7 @@ export default function Hero({ onReady }) {
       <div className="hero-vignette" />
 
       <div className="hero-cap a">
+        <LogoMark className="hero-mark" />
         <p className="label">Season 01 — Cut from the dark</p>
         <h1 className="display">Umbra</h1>
         <p className="hero-sub">Streetwear for after midnight.</p>
@@ -253,9 +268,14 @@ export default function Hero({ onReady }) {
       </div>
       <div className="hero-cap c">
         <h2 className="display">Drop 01<br />preview</h2>
-        <p className="label" style={{ color: 'var(--accent-lt)' }}>Portfolio concept / Scroll to explore</p>
+        <p className="label" style={{ color: 'var(--bronze-lt)' }}>Portfolio concept / Season 01</p>
+        <div className="hero-cta">
+          <a className="solid-btn" href="/shop" data-route="true">Shop the drop <span>↗</span></a>
+          <a className="ghost-btn" href="/lookbook" data-route="true">Lookbook</a>
+        </div>
       </div>
 
+      <div className="hero-side" aria-hidden="true"><span>UMBRA — Season 01</span><span>Alexandria / After midnight</span></div>
       <div className="hero-intro">
         <span className="label">Scroll</span>
         <span className="scroll-line" />

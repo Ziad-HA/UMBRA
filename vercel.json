@@ -1,5 +1,15 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "/" }
+    { "source": "/((?!frames/|frames-m/|assets/|favicon\\.svg|logo.*\\.svg|og\\.png|robots\\.txt|apple-touch-icon\\.png).*)", "destination": "/" }
+  ],
+  "headers": [
+    {
+      "source": "/(frames|frames-m)/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
   ]
 }

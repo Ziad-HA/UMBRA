@@ -26,7 +26,7 @@ export default function Countdown({ to }) {
   return (
     <div className="countdown" role="timer" aria-label="Time until Drop 01">
       <span className="label countdown-title">Drop 01 opens in</span>
-      <div className="countdown-cells">
+      <span className="sr-only">Drop 01 opens in {cells[0][1]} days and {cells[1][1]} hours.</span><div className="countdown-cells" aria-hidden="true">
         {cells.map(([name, v]) => (
           <div className="cd" key={name}>
             <b>{pad(v)}</b>

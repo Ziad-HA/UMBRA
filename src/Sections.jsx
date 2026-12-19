@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import Countdown from './Countdown.jsx'
 import ProductModal from './ProductModal.jsx'
+import { LogoMark } from './Logo.jsx'
 import { DROP_DATE, SOCIAL } from './config.js'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
@@ -41,8 +42,12 @@ function Sil({ shape }) {
           <path d="M38 24 Q50 44 62 24" fill="none" />
           <path d="M45 36 V50 M55 36 V50" fill="none" />
           <path d="M36 68 H64 L67 82 H33 Z" fill="none" />
+          <path d="M28 84 H72" fill="none" />
         </>
       )}
+      {shape === 'tee' && <path d="M40 18 Q50 26 60 18 M28 80 H72" fill="none" />}
+      {shape === 'pants' && <path d="M30 16 H70 M38 30 L44 44 M62 30 L56 44 M27 84 H45 M55 84 H73" fill="none" />}
+      {shape === 'cap' && <path d="M50 30 V62 M32 36 Q38 52 36 62 M68 36 Q62 52 64 62" fill="none" />}
     </svg>
   )
 }
@@ -65,6 +70,8 @@ export default function Sections() {
     () => {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.set('.card', { opacity: 0, y: 40 })
+        gsap.set('.manifesto-text .ln > span', { yPercent: 105 })
         // Product cards: batch reveal.
         ScrollTrigger.batch('.card', {
           start: 'top 88%',
@@ -82,7 +89,7 @@ export default function Sections() {
 
         // Manifesto lines slide up from masks.
         gsap.to('.manifesto-text .ln > span', {
-          y: 0, duration: 1.1, ease: 'power4.out', stagger: 0.12,
+          yPercent: 0, duration: 1.1, ease: 'power4.out', stagger: 0.12,
           scrollTrigger: { trigger: '.manifesto-text', start: 'top 80%', once: true },
         })
 
@@ -108,11 +115,11 @@ export default function Sections() {
         </div>
         <Countdown to={DROP_DATE} />
         <div className="grid">
-          {PRODUCTS.map((p) => (
+          {PRODUCTS.map((p, i) => (
             <article className="card" key={p.name}>
               <button type="button" className="card-btn" onClick={() => setActive(p)} aria-label={`${p.name}, ${p.price}. View details`}>
                 <div className="card-media">
-                  {p.tag && <span className={`card-tag label ${p.tag === 'New' ? 'new' : ''}`}>{p.tag}</span>}
+                  <span className="card-index label" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{p.tag && <span className={`card-tag label ${p.tag === 'New' ? 'new' : ''}`}>{p.tag}</span>}
                   <Sil shape={p.shape} />
                   <span className="card-view label" aria-hidden="true">View</span>
                 </div>
@@ -127,6 +134,7 @@ export default function Sections() {
       </section>
 
       <section className="section manifesto" id="manifesto" aria-labelledby="man-h">
+        <LogoMark className="manifesto-mark" />
         <p className="label" style={{ marginBottom: 28 }} id="man-h">Manifesto</p>
         <h2 className="display manifesto-text">
           <span className="ln"><span>We do not</span></span>
@@ -146,7 +154,7 @@ export default function Sections() {
         <div className="look">
           {LOOKS.map((l) => (
             <div className={`look-panel ${l.cls}`} key={l.cap}>
-              <div className="inner"><span className="display" aria-hidden="true">UMBRA</span></div>
+              <div className="inner"><LogoMark className="look-mark" /><span className="display" aria-hidden="true">UMBRA</span></div>
               <span className="look-cap label">{l.cap}</span>
             </div>
           ))}

@@ -3,7 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Hero from './Hero.jsx'
 import Sections from './Sections.jsx'
 import Sound from './Sound.jsx'
-import Cursor from './Cursor.jsx'
+import Logo, { LogoMark } from './Logo.jsx'
 import Pages, { SiteFooter } from './Pages.jsx'
 import { SOCIAL } from './config.js'
 
@@ -43,6 +43,7 @@ export default function App() {
   const [wishlist, setWishlist] = useState(readSavedSlugs)
   const [recentSlugs, setRecentSlugs] = useState(readRecentSlugs)
   const [cartOpen, setCartOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const [toast, setToast] = useState('')
 
   useEffect(() => {
@@ -56,6 +57,13 @@ export default function App() {
   useEffect(() => {
     try { localStorage.setItem('umbra-recent', JSON.stringify(recentSlugs.slice(0, 4))) } catch {}
   }, [recentSlugs])
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   useEffect(() => {
     if (!toast) return
@@ -81,7 +89,6 @@ export default function App() {
         : [...current, { key, slug: product.slug, name: product.name, note: product.note, price: product.price, size, quantity: 1 }]
     })
     setCartOpen(true)
-    setToast(product.name + ' added to your bag')
   }, [])
   const updateQuantity = useCallback((key, quantity) => {
     setCart(current => quantity < 1 ? current.filter(item => item.key !== key) : current.map(item => item.key === key ? { ...item, quantity } : item))
@@ -96,6 +103,7 @@ export default function App() {
     setPath(to)
     setMenu(false)
     window.scrollTo(0, 0)
+    requestAnimationFrame(() => document.getElementById('main-content')?.focus({ preventScroll: true }))
   }, [])
 
   useEffect(() => {
@@ -136,17 +144,34 @@ export default function App() {
     return () => { document.body.style.overflow = old; document.removeEventListener('keydown', key) }
   }, [menu])
 
+
+  useEffect(() => {
+    if (!cartOpen && !menu) return
+    const root = document.querySelector(cartOpen ? '.cart-drawer' : '.menu')
+    const opener = document.activeElement
+    const focusables = () => [...root.querySelectorAll('button:not([disabled]), a[href], input, select, [tabindex]:not([tabindex="-1"])')]
+    focusables()[0]?.focus()
+    const onKey = e => {
+      if (e.key !== 'Tab') return
+      const f = focusables(); if (!f.length) return
+      const first = f[0], last = f[f.length - 1]
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('keydown', onKey); opener?.focus?.() }
+  }, [cartOpen, menu])
+
   const home = path === '/'
   const links = [['/shop', 'Shop'], ['/lookbook', 'Lookbook'], ['/about', 'About']]
   const pageProps = { path, navigate, cart, addToCart, updateQuantity, removeFromCart, clearCart, wishlist, toggleWishlist, recentSlugs }
 
   return <>
     <a className="skip" href="#main-content">Skip to content</a>
-    {home && <div className={'loader' + (done ? ' done' : '')} role="status" aria-live="polite"><div className="loader-inner"><div className="loader-word">UMBRA</div><div className="loader-bar"><i style={{ transform: 'scaleX(' + pct + ')' }} /></div><div className="loader-pct label">{Math.round(pct * 100)}%</div></div></div>}
-    <Cursor />
-    <header className="nav">
-      <AppLink to="/" className="nav-logo" aria-label="UMBRA home">UMBRA</AppLink>
-      <nav className="nav-links" aria-label="Primary">{links.map(([to, label]) => <AppLink key={to} to={to}>{label}</AppLink>)}</nav>
+    {home && <div className={'loader' + (done ? ' done' : '')} role="status" aria-live="polite"><div className="loader-inner"><LogoMark className="loader-mark" /><div className="loader-word">UMBRA</div><div className="loader-bar"><i style={{ transform: 'scaleX(' + pct + ')' }} /></div><div className="loader-pct label">{Math.round(pct * 100)}%</div></div></div>}
+    <header className={'nav' + (scrolled ? ' is-scrolled' : '')}>
+      <AppLink to="/" className="nav-logo" aria-label="UMBRA home"><Logo /></AppLink>
+      <nav className="nav-links" aria-label="Primary">{links.map(([to, label]) => <AppLink key={to} to={to} aria-current={path === to ? 'page' : undefined}>{label}</AppLink>)}</nav>
       <div className="nav-actions">
         <AppLink to="/wishlist" className="nav-wishlist" aria-label={'Wishlist, ' + wishlist.length + ' saved items'}>Saved <span>{wishlist.length}</span></AppLink>
         <AppLink to="/shop" className="nav-shop">Shop the drop <span>↗</span></AppLink>
@@ -155,11 +180,11 @@ export default function App() {
       <button type="button" className={'nav-burger' + (menu ? ' open' : '')} aria-expanded={menu} aria-controls="site-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(v => !v)}><i /><i /></button>
     </header>
     <div id="site-menu" className={'menu' + (menu ? ' open' : '')}><nav aria-label="Mobile navigation"><AppLink to="/" onClick={() => setMenu(false)}>Home</AppLink>{links.map(([to, label]) => <AppLink key={to} to={to} onClick={() => setMenu(false)}>{label}</AppLink>)}<AppLink to="/wishlist" onClick={() => setMenu(false)}>Saved pieces ({wishlist.length})</AppLink><AppLink to="/cart" onClick={() => setMenu(false)}>Shopping bag ({cartCount})</AppLink></nav>{(SOCIAL.instagram || SOCIAL.tiktok) && <div className="menu-social">{SOCIAL.instagram && <a href={'https://instagram.com/' + SOCIAL.instagram} target="_blank" rel="noreferrer">Instagram</a>}{SOCIAL.tiktok && <a href={'https://tiktok.com/@' + SOCIAL.tiktok} target="_blank" rel="noreferrer">TikTok</a>}</div>}</div>
-    <main id="main-content" key={path}>{home ? <><Hero onReady={setPct} /><Sections /></> : <Pages {...pageProps} />}</main>
+    <main id="main-content" key={path} tabIndex={-1}>{home ? <><Hero onReady={setPct} /><Sections /></> : <Pages {...pageProps} />}</main>
     <SiteFooter />
     {home && <Sound />}
     <div className={'cart-drawer-backdrop' + (cartOpen ? ' is-open' : '')} onClick={() => setCartOpen(false)} aria-hidden={!cartOpen} />
-    <aside className={'cart-drawer' + (cartOpen ? ' is-open' : '')} role="dialog" aria-modal="true" aria-label="Shopping bag" aria-hidden={!cartOpen}>
+    <aside className={'cart-drawer' + (cartOpen ? ' is-open' : '')} role="dialog" aria-modal="true" aria-label="Shopping bag" aria-hidden={!cartOpen} inert={!cartOpen}>
       <div className="cart-drawer-head"><div><p className="label">UMBRA / Your selection</p><h2>Shopping bag <span>{cartCount}</span></h2></div><button type="button" className="drawer-close" onClick={() => setCartOpen(false)} aria-label="Close shopping bag">×</button></div>
       {!cart.length ? <div className="drawer-empty"><p className="label">Your bag is empty.</p><button type="button" className="text-link" onClick={() => { setCartOpen(false); navigate('/shop') }}>Explore the drop ↗</button></div> : <><div className="cart-drawer-items">{cart.map(item => <article className="drawer-item" key={item.key}><div><strong>{item.name}</strong><p>{item.size} / {item.price}</p><div className="drawer-qty"><button type="button" aria-label={'Decrease '+item.name} disabled={item.quantity <= 1} onClick={() => updateQuantity(item.key,item.quantity-1)}>−</button><span>{item.quantity}</span><button type="button" aria-label={'Increase '+item.name} disabled={item.quantity >= 99} onClick={() => updateQuantity(item.key,item.quantity+1)}>＋</button><button type="button" className="drawer-remove" onClick={() => removeFromCart(item.key)}>Remove</button></div></div><b>{item.price}</b></article>)}</div><div className="cart-drawer-foot"><p><span>Subtotal</span><strong>EGP {cart.reduce((sum,item)=>sum+(Number(String(item.price).replace(/[^0-9]/g,''))||0)*item.quantity,0).toLocaleString('en-US')}</strong></p><button type="button" className="solid-btn" onClick={() => { setCartOpen(false); navigate('/cart') }}>View bag & checkout ↗</button></div></>}
     </aside>

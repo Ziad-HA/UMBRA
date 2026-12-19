@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Countdown from './Countdown.jsx'
 import { DROP_DATE, SOCIAL } from './config.js'
+import Logo, { LogoMark } from './Logo.jsx'
 
 const SHAPES = {
   hoodie: 'M34 24 Q35 7 50 6 Q65 7 66 24 L88 44 L92 78 L82 80 L74 56 L72 91 L28 91 L26 56 L18 80 L8 78 L12 44 Z',
@@ -21,18 +22,21 @@ const CATEGORIES = ['All', 'Hoodies', 'Tees', 'Pants', 'Caps']
 function Garment({ shape }) {
   return <svg className="garment-art" viewBox="0 0 100 100" fill="#0a0a0a" stroke="rgba(236,233,228,.58)" strokeWidth=".8" strokeLinejoin="round" aria-hidden="true">
     <path d={SHAPES[shape]} />
-    {shape === 'hoodie' && <><path d="M38 24 Q50 44 62 24 M45 36 V50 M55 36 V50 M36 68 H64 L67 82 H33 Z" fill="none" /></>}
+    {shape === 'hoodie' && <path d="M38 24 Q50 44 62 24 M45 36 V50 M55 36 V50 M36 68 H64 L67 82 H33 Z M28 84 H72" fill="none" />}
+    {shape === 'tee' && <path d="M40 18 Q50 26 60 18 M28 80 H72" fill="none" />}
+    {shape === 'pants' && <path d="M30 16 H70 M38 30 L44 44 M62 30 L56 44 M27 84 H45 M55 84 H73" fill="none" />}
+    {shape === 'cap' && <path d="M50 30 V62 M32 36 Q38 52 36 62 M68 36 Q62 52 64 62" fill="none" />}
   </svg>
 }
 function ProductCard({ product, navigate, wishlist = [], toggleWishlist, onQuickView }) {
   const saved = wishlist.includes(product.slug)
   return <article className="store-card">
-    <button type="button" className={'wishlist-toggle' + (saved ? ' is-saved' : '')} aria-label={saved ? 'Remove from saved pieces' : 'Save this piece'} aria-pressed={saved} onClick={() => toggleWishlist?.(product.slug)}>{saved ? '♥' : '♡'}</button>
+    <button type="button" className={'wishlist-toggle' + (saved ? ' is-saved' : '')} aria-label={saved ? `Remove ${product.name} from saved pieces` : `Save ${product.name}`} aria-pressed={saved} onClick={() => toggleWishlist?.(product.slug)}>{saved ? '♥' : '♡'}</button>
     <a href={`/product/${product.slug}`} data-route="true" className="store-card-link" onClick={(e) => { e.preventDefault(); navigate(`/product/${product.slug}`) }}>
       <div className="store-card-media"><span className="label store-card-index">{product.tag || product.category}</span><Garment shape={product.shape} /><span className="store-card-cta">View piece <b>↗</b></span></div>
       <div className="store-card-meta"><div><h3>{product.name}</h3><p>{product.note}</p></div><strong>{product.price}</strong></div>
     </a>
-    {onQuickView && <button type="button" className="quick-view-button" onClick={() => onQuickView(product)}>Quick view ↗</button>}
+    {onQuickView && <button type="button" className="quick-view-button" aria-haspopup="dialog" aria-label={`Quick view ${product.name}`} onClick={() => onQuickView(product)}>Quick view ↗</button>}
   </article>
 }
 function PageHead({ eyebrow, title, copy }) {
@@ -142,7 +146,7 @@ function Lookbook({ navigate }) {
   const looks = ['After Hours','Concrete Silence','Nocturnal Form','Low Light'];
   return <div className="inner-page lookbook-page">
     <PageHead eyebrow="Visual journal / Season 01" title={<>The<br/><em>Lookbook.</em></>} copy="A study in silhouette, shadow, and the spaces between."/>
-    <div className="lookbook-grid">{looks.map((name,i)=><div className={`lookbook-tile tile-${i+1}`} key={name}><span className="label">UMBRA / 0{i+1}</span><strong className="display">{name}</strong><span className="lookbook-mark">U.</span></div>)}</div>
+    <div className="lookbook-grid">{looks.map((name,i)=><div className={`lookbook-tile tile-${i+1}`} key={name}><span className="label">UMBRA / 0{i+1}</span><strong className="display">{name}</strong><LogoMark className="lookbook-mark" /></div>)}</div>
     <div className="lookbook-cta"><p className="label">Season 01 / Available now</p><h2 className="display">Find your<br/>uniform.</h2><button className="solid-btn" onClick={()=>navigate('/shop')}>Explore the drop ↗</button></div>
   </div>
 }
@@ -176,11 +180,11 @@ function NewsletterSignup() {
 export function SiteFooter() {
   return <footer className="site-footer">
     <div className="footer-top">
-      <div className="footer-brand"><a className="footer-word display" href="/" data-route="true">UMBRA</a><p className="footer-tagline">Streetwear for after midnight.</p></div>
+      <div className="footer-brand"><a className="footer-logo" href="/" data-route="true" aria-label="UMBRA home"><Logo /></a><a className="footer-word display" href="/" data-route="true" aria-hidden="true" tabIndex={-1}>UMBRA</a><p className="footer-tagline">Streetwear for after midnight.</p></div>
       <div className="footer-column"><p className="label">Explore</p><a href="/shop" data-route="true">Shop all pieces ↗</a><a href="/lookbook" data-route="true">Lookbook ↗</a><a href="/about" data-route="true">Our story ↗</a></div>
       <div className="footer-column"><p className="label">Help</p><a href="/cart" data-route="true">Shopping bag ↗</a><a href="/checkout" data-route="true">Checkout ↗</a>{SOCIAL.instagram && <a href={`https://instagram.com/${SOCIAL.instagram}`} target="_blank" rel="noreferrer">Contact us ↗</a>}</div>
-      <div className="footer-column"><p className="label">Follow the darkness</p>{SOCIAL.instagram && <a href={`https://instagram.com/${SOCIAL.instagram}`} target="_blank" rel="noreferrer">Instagram ↗</a>}{SOCIAL.tiktok && <a href={`https://tiktok.com/@${SOCIAL.tiktok}`} target="_blank" rel="noreferrer">TikTok ↗</a>}<NewsletterSignup /></div>
+      <div className="footer-column"><p className="label">The drop note</p>{SOCIAL.instagram && <a href={`https://instagram.com/${SOCIAL.instagram}`} target="_blank" rel="noreferrer">Instagram ↗</a>}{SOCIAL.tiktok && <a href={`https://tiktok.com/@${SOCIAL.tiktok}`} target="_blank" rel="noreferrer">TikTok ↗</a>}<NewsletterSignup /></div>
     </div>
-    <div className="footer-bottom label"><span>© 2026 UMBRA</span><span>Made for the hours that belong to you.</span><a href="/" data-route="true">Back to top ↑</a></div>
+    <div className="footer-bottom label"><span>© 2026 UMBRA</span><span>Made for the hours that belong to you.</span><button type="button" className="footer-top-btn" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top ↑</button></div>
   </footer>
 }
