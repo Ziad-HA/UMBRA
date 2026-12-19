@@ -164,13 +164,22 @@ function Wishlist({ navigate, wishlist, toggleWishlist }) {
     {!items.length ? <div className="cart-empty"><p className="label">Nothing saved yet</p><h2 className="display">Keep what<br/>you love.</h2><button className="solid-btn" onClick={() => navigate('/shop')}>Explore the drop ↗</button></div> : <div className="store-grid">{items.map(product => <ProductCard key={product.slug} product={product} navigate={navigate} wishlist={wishlist} toggleWishlist={toggleWishlist}/>)}</div>}
   </div>
 }
+function NewsletterSignup() {
+  const [email, setEmail] = useState('')
+  const [submitted, setSubmitted] = useState(false)
+  return <form className="newsletter-form" onSubmit={event => { event.preventDefault(); if (email.trim()) setSubmitted(true) }}>
+    <label htmlFor="newsletter-email">{submitted ? 'You are on the list.' : 'Get the next drop note.'}</label>
+    {!submitted && <><input id="newsletter-email" type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="Your email address" required autoComplete="email"/><button type="submit" aria-label="Join newsletter">Join ↗</button></>}
+    {submitted && <p role="status">Demo signup only — no email was stored or sent.</p>}
+  </form>
+}
 export function SiteFooter() {
   return <footer className="site-footer">
     <div className="footer-top">
       <div className="footer-brand"><a className="footer-word display" href="/" data-route="true">UMBRA</a><p className="footer-tagline">Streetwear for after midnight.</p></div>
       <div className="footer-column"><p className="label">Explore</p><a href="/shop" data-route="true">Shop all pieces ↗</a><a href="/lookbook" data-route="true">Lookbook ↗</a><a href="/about" data-route="true">Our story ↗</a></div>
       <div className="footer-column"><p className="label">Help</p><a href="/cart" data-route="true">Shopping bag ↗</a><a href="/checkout" data-route="true">Checkout ↗</a>{SOCIAL.instagram && <a href={`https://instagram.com/${SOCIAL.instagram}`} target="_blank" rel="noreferrer">Contact us ↗</a>}</div>
-      <div className="footer-column"><p className="label">Follow the darkness</p>{SOCIAL.instagram && <a href={`https://instagram.com/${SOCIAL.instagram}`} target="_blank" rel="noreferrer">Instagram ↗</a>}{SOCIAL.tiktok && <a href={`https://tiktok.com/@${SOCIAL.tiktok}`} target="_blank" rel="noreferrer">TikTok ↗</a>}</div>
+      <div className="footer-column"><p className="label">Follow the darkness</p>{SOCIAL.instagram && <a href={`https://instagram.com/${SOCIAL.instagram}`} target="_blank" rel="noreferrer">Instagram ↗</a>}{SOCIAL.tiktok && <a href={`https://tiktok.com/@${SOCIAL.tiktok}`} target="_blank" rel="noreferrer">TikTok ↗</a>}<NewsletterSignup /></div>
     </div>
     <div className="footer-bottom label"><span>© 2026 UMBRA</span><span>Made for the hours that belong to you.</span><a href="/" data-route="true">Back to top ↑</a></div>
   </footer>
