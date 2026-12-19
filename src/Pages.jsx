@@ -24,8 +24,10 @@ function Garment({ shape }) {
     {shape === 'hoodie' && <><path d="M38 24 Q50 44 62 24 M45 36 V50 M55 36 V50 M36 68 H64 L67 82 H33 Z" fill="none" /></>}
   </svg>
 }
-function ProductCard({ product, navigate }) {
+function ProductCard({ product, navigate, wishlist = [], toggleWishlist }) {
+  const saved = wishlist.includes(product.slug)
   return <article className="store-card">
+    <button type="button" className={'wishlist-toggle' + (saved ? ' is-saved' : '')} aria-label={saved ? 'Remove from saved pieces' : 'Save this piece'} aria-pressed={saved} onClick={() => toggleWishlist?.(product.slug)}>{saved ? '♥' : '♡'}</button>
     <a href={`/product/${product.slug}`} data-route="true" className="store-card-link" onClick={(e) => { e.preventDefault(); navigate(`/product/${product.slug}`) }}>
       <div className="store-card-media"><span className="label store-card-index">{product.tag || product.category}</span><Garment shape={product.shape} /><span className="store-card-cta">View piece <b>↗</b></span></div>
       <div className="store-card-meta"><div><h3>{product.name}</h3><p>{product.note}</p></div><strong>{product.price}</strong></div>
@@ -35,17 +37,20 @@ function ProductCard({ product, navigate }) {
 function PageHead({ eyebrow, title, copy }) {
   return <header className="page-head"><p className="label">{eyebrow}</p><h1 className="display">{title}</h1>{copy && <p className="page-intro">{copy}</p>}</header>
 }
-function Shop({ navigate }) {
+function Shop({ navigate, wishlist, toggleWishlist }) {
   const [category, setCategory] = useState('All')
-  const items = PRODUCTS.filter(p => category === 'All' || p.category === category)
+  const [sort, setSort] = useState('featured')
+  const filtered = PRODUCTS.filter(p => category === 'All' || p.category === category)
+  const items = [...filtered].sort((a, b) => sort === 'price-low' ? priceValue(a.price) - priceValue(b.price) : sort === 'price-high' ? priceValue(b.price) - priceValue(a.price) : sort === 'name' ? a.name.localeCompare(b.name) : 0)
+  const cardProps = { navigate, wishlist, toggleWishlist }
   return <div className="inner-page shop-page">
     <PageHead eyebrow="Season 01 / The collection" title={<>The<br/><em>Drop.</em></>} copy="Uniforms for the hours that belong to you. Explore the first UMBRA collection." />
     <div className="shop-toolbar"><Countdown to={DROP_DATE} /><div className="filters" aria-label="Filter products">{CATEGORIES.map(c => <button key={c} type="button" className={category === c ? 'active' : ''} aria-pressed={category === c} onClick={() => setCategory(c)}>{c}</button>)}</div></div>
-    <p className="label results-count">{String(items.length).padStart(2,'0')} pieces / {category}</p>
-    <div className="store-grid">{items.map(p => <ProductCard key={p.slug} product={p} navigate={navigate} />)}</div>
+    <div className="shop-results-bar"><p className="label results-count">{String(items.length).padStart(2,'0')} pieces / {category}</p><label className="sort-control">Sort by <select value={sort} onChange={e => setSort(e.target.value)}><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select></label></div>
+    <div className="store-grid">{items.map(p => <ProductCard key={p.slug} product={p} {...cardProps} />)}</div>
   </div>
 }
-function Product({ slug, navigate, addToCart }) {
+function Product({ slug, navigate, addToCart, wishlist, toggleWishlist }) {
   const product = PRODUCTS.find(p => p.slug === slug)
   const [size, setSize] = useState('')
   const [added, setAdded] = useState(false)
@@ -59,6 +64,7 @@ function Product({ slug, navigate, addToCart }) {
       <div className="product-details">
         <p className="label">{product.tag || 'Season 01'} / {product.category}</p><h1 className="display">{product.name}</h1><p className="product-price">{product.price}</p><p className="product-description">{product.note}. Designed for everyday rotation, built around a relaxed streetwear silhouette.</p>
         <div className="product-rule" />
+        <button type="button" className={'product-save' + (wishlist.includes(product.slug) ? ' is-saved' : '')} aria-pressed={wishlist.includes(product.slug)} onClick={() => toggleWishlist(product.slug)}>{wishlist.includes(product.slug) ? '♥ Saved to wishlist' : '♡ Save to wishlist'}</button>
         <p className="label">Select size</p><div className="product-sizes">{product.sizes.map(s=><button type="button" key={s} className={size===s?'selected':''} aria-pressed={size===s} onClick={()=>{setSize(s);setAdded(false)}}>{s}</button>)}</div>
         <button type="button" className="solid-btn order-link" disabled={!size} onClick={add}>{!size ? 'Choose a size first' : added ? 'Added to bag ✓' : 'Add to bag'} <span>＋</span></button>
         <p className="label order-feedback" role="status">{added ? 'Added to your shopping bag.' : 'Choose your size, then add this piece to your bag.'}</p>
@@ -84,7 +90,7 @@ function Cart({ cart, navigate, updateQuantity, removeFromCart }) {
         <div className="cart-items">{cart.map(item=><article className="cart-item" key={item.key}>
           <div className="cart-item-art"><Garment shape={PRODUCTS.find(p=>p.slug===item.slug)?.shape || 'tee'}/></div>
           <div className="cart-item-info"><p className="label">{item.note}</p><h2>{item.name}</h2><p>Size: {item.size}</p><strong>{item.price}</strong>
-            <div className="cart-item-controls"><button type="button" aria-label={'Decrease quantity of '+item.name} onClick={()=>updateQuantity(item.key,item.quantity-1)}>−</button><span>{item.quantity}</span><button type="button" aria-label={'Increase quantity of '+item.name} onClick={()=>updateQuantity(item.key,item.quantity+1)}>＋</button><button type="button" className="remove-item" onClick={()=>removeFromCart(item.key)}>Remove</button></div>
+            <div className="cart-item-controls"><button type="button" aria-label={'Decrease quantity of '+item.name} onClick={()=>updateQuantity(item.key,item.quantity-1)} disabled={item.quantity <= 1}>−</button><span>{item.quantity}</span><button type="button" aria-label={'Increase quantity of '+item.name} onClick={()=>updateQuantity(item.key,Math.min(99,item.quantity+1))} disabled={item.quantity >= 99}>＋</button><button type="button" className="remove-item" onClick={()=>removeFromCart(item.key)}>Remove</button></div>
           </div>
         </article>)}</div>
         <aside className="cart-summary"><p className="label">Order summary</p><div><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div><p className="cart-note">Shipping and final availability are confirmed at checkout.</p><button className="solid-btn" onClick={()=>navigate('/checkout')}>Continue to checkout <span>↗</span></button><button className="text-link" onClick={()=>navigate('/shop')}>Continue shopping</button></aside>
@@ -126,15 +132,23 @@ function Lookbook({ navigate }) {
     <div className="lookbook-cta"><p className="label">Season 01 / Available now</p><h2 className="display">Find your<br/>uniform.</h2><button className="solid-btn" onClick={()=>navigate('/shop')}>Explore the drop ↗</button></div>
   </div>
 }
-export default function Pages({ path, navigate, cart, addToCart, updateQuantity, removeFromCart }) {
+export default function Pages({ path, navigate, cart, addToCart, updateQuantity, removeFromCart, wishlist = [], toggleWishlist = () => {} }) {
   const productMatch = path.match(/^\/product\/([^/]+)\/?$/)
-  if (path === '/shop' || path === '/shop/') return <Shop navigate={navigate}/>
+  if (path === '/shop' || path === '/shop/') return <Shop navigate={navigate} wishlist={wishlist} toggleWishlist={toggleWishlist}/>
+  if (path === '/wishlist' || path === '/wishlist/') return <Wishlist navigate={navigate} wishlist={wishlist} toggleWishlist={toggleWishlist}/>
   if (path === '/cart' || path === '/cart/') return <Cart cart={cart} navigate={navigate} updateQuantity={updateQuantity} removeFromCart={removeFromCart}/>
   if (path === '/checkout' || path === '/checkout/') return <Checkout cart={cart} navigate={navigate}/>
   if (path === '/about' || path === '/about/') return <About/>
   if (path === '/lookbook' || path === '/lookbook/') return <Lookbook navigate={navigate}/>
-  if (productMatch) return <Product slug={productMatch[1]} navigate={navigate} addToCart={addToCart}/>
+  if (productMatch) return <Product slug={productMatch[1]} navigate={navigate} addToCart={addToCart} wishlist={wishlist} toggleWishlist={toggleWishlist}/>
   return <div className="inner-page not-found"><p className="label">404 / Page not found</p><h1 className="display">Wrong<br/>turn.</h1><button className="solid-btn" onClick={()=>navigate('/')}>Back home ↗</button></div>
+}
+function Wishlist({ navigate, wishlist, toggleWishlist }) {
+  const items = PRODUCTS.filter(product => wishlist.includes(product.slug))
+  return <div className="inner-page wishlist-page">
+    <PageHead eyebrow="Your selection / UMBRA" title={<>Saved<br/><em>Pieces.</em></>} copy="The pieces you want to keep close." />
+    {!items.length ? <div className="cart-empty"><p className="label">Nothing saved yet</p><h2 className="display">Keep what<br/>you love.</h2><button className="solid-btn" onClick={() => navigate('/shop')}>Explore the drop ↗</button></div> : <div className="store-grid">{items.map(product => <ProductCard key={product.slug} product={product} navigate={navigate} wishlist={wishlist} toggleWishlist={toggleWishlist}/>)}</div>}
+  </div>
 }
 export function SiteFooter() {
   return <footer className="site-footer">
