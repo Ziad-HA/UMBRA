@@ -141,7 +141,9 @@ function Lookbook({ navigate }) {
 }
 export default function Pages({ path, navigate, cart, addToCart, updateQuantity, removeFromCart }) {
   const productMatch = path.match(/^\/product\/([^/]+)\/?$/)
-  if (path === '/shop' || path === '/shop/') return <Shop navigate={navigate}/>\n  if (path === '/cart' || path === '/cart/') return <Cart cart={cart} navigate={navigate} updateQuantity={updateQuantity} removeFromCart={removeFromCart}/>\n  if (path === '/checkout' || path === '/checkout/') return <Checkout cart={cart} navigate={navigate}/>
+  if (path === '/shop' || path === '/shop/') return <Shop navigate={navigate}/>
+  if (path === '/cart' || path === '/cart/') return <Cart cart={cart} navigate={navigate} updateQuantity={updateQuantity} removeFromCart={removeFromCart}/>
+  if (path === '/checkout' || path === '/checkout/') return <Checkout cart={cart} navigate={navigate}/>
   if (path === '/about' || path === '/about/') return <About/>
   if (path === '/lookbook' || path === '/lookbook/') return <Lookbook navigate={navigate}/>
   if (productMatch) return <Product slug={productMatch[1]} navigate={navigate} addToCart={addToCart}/>
