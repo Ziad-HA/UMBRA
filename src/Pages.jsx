@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Countdown from './Countdown.jsx'
 import { DROP_DATE, ORDER, SOCIAL } from './config.js'
 
