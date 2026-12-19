@@ -12,8 +12,18 @@ function AppLink({ to, children, ...props }) {
 }
 
 function readCart() {
-  try { return JSON.parse(localStorage.getItem('umbra-cart') || '[]') }
-  catch { return [] }
+  try {
+    const saved = JSON.parse(localStorage.getItem('umbra-cart') || '[]')
+    if (!Array.isArray(saved)) return []
+    return saved.filter(item =>
+      item && typeof item.key === 'string' &&
+      typeof item.slug === 'string' &&
+      typeof item.name === 'string' &&
+      typeof item.price === 'string' &&
+      typeof item.size === 'string' &&
+      Number.isInteger(item.quantity) && item.quantity > 0 && item.quantity <= 99
+    )
+  } catch { return [] }
 }
 
 export default function App() {
