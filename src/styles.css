@@ -653,3 +653,57 @@ img, canvas { display: block; max-width: 100%; }
 .product-save{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--line);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
 .cart-item-controls button:disabled{opacity:.3;cursor:not-allowed}
 @media(max-width:600px){.nav-wishlist{font-size:9px;gap:5px}.nav-wishlist span{width:20px;height:20px}.shop-results-bar{align-items:flex-start;flex-direction:column;gap:12px}.sort-control{width:100%;justify-content:space-between}.sort-control select{flex:1;max-width:220px}.wishlist-toggle{top:8px;right:8px;width:34px;height:34px}}
+
+
+/* UMBRA interaction layer */
+.quick-view-button{position:absolute;left:12px;bottom:12px;z-index:2;padding:10px 13px;background:var(--ink);color:var(--stage);font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
+.store-card{position:relative}
+.store-card:hover .quick-view-button,.store-card:focus-within .quick-view-button{opacity:1;transform:translateY(0)}
+.quick-view-backdrop{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.72)}
+.quick-view{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:clamp(22px,4vw,54px);width:min(850px,100%);max-height:min(90vh,760px);overflow:auto;padding:clamp(22px,4vw,48px);background:var(--stage);border:1px solid var(--line);animation:modal-in .25s ease both}
+.quick-view-art{display:grid;place-items:center;min-height:330px;background:var(--stage-2)}
+.quick-view-art svg{width:70%;height:70%}
+.quick-view-info{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:16px;padding:20px 0}
+.quick-view-info h2{font-size:clamp(38px,5vw,64px);line-height:.95}
+.quick-view-info>p:not(.label){color:var(--ink-dim)}
+.quick-view-info .solid-btn{width:100%;justify-content:center}
+.drawer-close{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);font-size:26px;line-height:1}
+.quick-view>.drawer-close{position:absolute;right:14px;top:14px;z-index:3;background:var(--stage)}
+.recently-viewed{margin-top:clamp(80px,12vw,140px);padding-top:40px;border-top:1px solid var(--line)}
+.recently-viewed .section-head h2{font-size:clamp(42px,8vw,90px)}
+.size-guide{margin:12px 0 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:15px 0;width:100%}
+.size-guide summary{display:flex;justify-content:space-between;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.size-guide-table{padding-top:16px}
+.size-guide-table table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}
+.size-guide-table th,.size-guide-table td{padding:10px 8px;border-bottom:1px solid var(--line)}
+.size-guide-table p{margin-top:12px;color:var(--ink-dim);font-size:11px;line-height:1.6}
+.cart-drawer-backdrop{position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.72);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.cart-drawer-backdrop.is-open{opacity:1;visibility:visible}
+.cart-drawer{position:fixed;z-index:141;inset:0 0 0 auto;display:flex;flex-direction:column;width:min(470px,100%);padding:clamp(20px,4vw,34px);background:var(--stage);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .32s cubic-bezier(.2,.75,.25,1);visibility:hidden}
+.cart-drawer.is-open{transform:translateX(0);visibility:visible}
+.cart-drawer-head{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.cart-drawer-head h2{margin-top:8px;font-size:24px}
+.cart-drawer-head h2 span{display:inline-grid;place-items:center;width:25px;height:25px;border:1px solid var(--line);border-radius:50%;font-size:11px;vertical-align:middle}
+.cart-drawer-items{flex:1;overflow:auto}
+.drawer-item{display:flex;justify-content:space-between;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}
+.drawer-item strong{font-size:14px}
+.drawer-item p{margin-top:7px;color:var(--ink-dim);font-size:12px}
+.drawer-item>b{font-size:12px;white-space:nowrap}
+.drawer-qty{display:flex;align-items:center;gap:12px;margin-top:14px}
+.drawer-qty button:not(.drawer-remove){width:30px;height:30px;border:1px solid var(--line)}
+.drawer-qty button:disabled{opacity:.3}
+.drawer-remove{font-size:11px;color:var(--ink-dim);text-decoration:underline}
+.cart-drawer-foot{padding-top:20px;border-top:1px solid var(--line)}
+.cart-drawer-foot p{display:flex;justify-content:space-between;gap:16px;margin-bottom:18px}
+.cart-drawer-foot .solid-btn{width:100%;justify-content:center}
+.drawer-empty{display:grid;gap:20px;align-content:center;flex:1}
+.site-toast{position:fixed;z-index:160;left:50%;bottom:28px;max-width:calc(100vw - 32px);padding:14px 20px;background:var(--ink);color:var(--stage);font-size:12px;letter-spacing:.04em;opacity:0;transform:translate(-50%,12px);pointer-events:none;transition:opacity .2s,transform .2s}
+.site-toast.is-visible{opacity:1;transform:translate(-50%,0)}
+.not-found-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+#main-content{animation:page-in .38s ease both}
+@keyframes page-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes modal-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent-lt,#c33);outline-offset:4px}
+@media(hover:none){.quick-view-button{opacity:1;transform:none}}
+@media(max-width:700px){.quick-view{grid-template-columns:1fr;gap:18px;padding:18px;max-height:92vh}.quick-view-art{min-height:220px;max-height:32vh}.quick-view-info{padding:8px 0}.quick-view-info h2{font-size:42px}.quick-view>.drawer-close{right:8px;top:8px}.cart-drawer{width:100%;border-left:0}.not-found-actions{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){#main-content,.quick-view,.cart-drawer,.site-toast,.quick-view-backdrop,.cart-drawer-backdrop{animation:none!important;transition:none!important}}
