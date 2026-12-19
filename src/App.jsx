@@ -11,6 +11,10 @@ function AppLink({ to, children, ...props }) {
   return <a href={to} data-route="true" {...props}>{children}</a>
 }
 
+function readSavedSlugs() {
+  try { const value = JSON.parse(localStorage.getItem('umbra-wishlist') || '[]'); return Array.isArray(value) ? [...new Set(value.filter(v => typeof v === 'string'))] : [] } catch { return [] }
+}
+
 function readCart() {
   try {
     const saved = JSON.parse(localStorage.getItem('umbra-cart') || '[]')
@@ -32,6 +36,11 @@ export default function App() {
   const [menu, setMenu] = useState(false)
   const [path, setPath] = useState(window.location.pathname)
   const [cart, setCart] = useState(readCart)
+  const [wishlist, setWishlist] = useState(readSavedSlugs)
+
+  useEffect(() => {
+    try { localStorage.setItem('umbra-wishlist', JSON.stringify(wishlist)) } catch {}
+  }, [wishlist])
 
   useEffect(() => {
     try { localStorage.setItem('umbra-cart', JSON.stringify(cart)) } catch {}
@@ -53,6 +62,7 @@ export default function App() {
   }, [])
   const removeFromCart = useCallback(key => setCart(current => current.filter(item => item.key !== key)), [])
   const clearCart = useCallback(() => setCart([]), [])
+  const toggleWishlist = useCallback(slug => setWishlist(current => current.includes(slug) ? current.filter(item => item !== slug) : [...current, slug]), [])
 
   const navigate = useCallback(to => {
     if (!to) return
@@ -93,7 +103,7 @@ export default function App() {
 
   const home = path === '/'
   const links = [['/shop', 'Shop'], ['/lookbook', 'Lookbook'], ['/about', 'About']]
-  const pageProps = { path, navigate, cart, addToCart, updateQuantity, removeFromCart, clearCart }
+  const pageProps = { path, navigate, cart, addToCart, updateQuantity, removeFromCart, clearCart, wishlist, toggleWishlist }
 
   return <>
     <a className="skip" href="#main-content">Skip to content</a>
@@ -103,12 +113,13 @@ export default function App() {
       <AppLink to="/" className="nav-logo" aria-label="UMBRA home">UMBRA</AppLink>
       <nav className="nav-links" aria-label="Primary">{links.map(([to, label]) => <AppLink key={to} to={to}>{label}</AppLink>)}</nav>
       <div className="nav-actions">
+        <AppLink to="/wishlist" className="nav-wishlist" aria-label={'Wishlist, ' + wishlist.length + ' saved items'}>Saved <span>{wishlist.length}</span></AppLink>
         <AppLink to="/shop" className="nav-shop">Shop the drop <span>↗</span></AppLink>
         <AppLink to="/cart" className="nav-cart" aria-label={'Shopping bag, ' + cartCount + ' items'}>Bag <span>{cartCount}</span></AppLink>
       </div>
       <button type="button" className={'nav-burger' + (menu ? ' open' : '')} aria-expanded={menu} aria-controls="site-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(v => !v)}><i /><i /></button>
     </header>
-    <div id="site-menu" className={'menu' + (menu ? ' open' : '')}><nav aria-label="Mobile navigation"><AppLink to="/" onClick={() => setMenu(false)}>Home</AppLink>{links.map(([to, label]) => <AppLink key={to} to={to} onClick={() => setMenu(false)}>{label}</AppLink>)}<AppLink to="/cart" onClick={() => setMenu(false)}>Shopping bag ({cartCount})</AppLink></nav>{(SOCIAL.instagram || SOCIAL.tiktok) && <div className="menu-social">{SOCIAL.instagram && <a href={'https://instagram.com/' + SOCIAL.instagram} target="_blank" rel="noreferrer">Instagram</a>}{SOCIAL.tiktok && <a href={'https://tiktok.com/@' + SOCIAL.tiktok} target="_blank" rel="noreferrer">TikTok</a>}</div>}</div>
+    <div id="site-menu" className={'menu' + (menu ? ' open' : '')}><nav aria-label="Mobile navigation"><AppLink to="/" onClick={() => setMenu(false)}>Home</AppLink>{links.map(([to, label]) => <AppLink key={to} to={to} onClick={() => setMenu(false)}>{label}</AppLink>)}<AppLink to="/wishlist" onClick={() => setMenu(false)}>Saved pieces ({wishlist.length})</AppLink><AppLink to="/cart" onClick={() => setMenu(false)}>Shopping bag ({cartCount})</AppLink></nav>{(SOCIAL.instagram || SOCIAL.tiktok) && <div className="menu-social">{SOCIAL.instagram && <a href={'https://instagram.com/' + SOCIAL.instagram} target="_blank" rel="noreferrer">Instagram</a>}{SOCIAL.tiktok && <a href={'https://tiktok.com/@' + SOCIAL.tiktok} target="_blank" rel="noreferrer">TikTok</a>}</div>}</div>
     <main id="main-content" key={path}>{home ? <><Hero onReady={setPct} /><Sections /></> : <Pages {...pageProps} />}</main>
     <SiteFooter />
     {home && <Sound />}
