@@ -153,31 +153,7 @@ export default function Sections() {
         </div>
       </section>
 
-      <footer className="footer">
-        <p className="label" style={{ marginBottom: 20 }}>Follow the drop</p>
-        <div className="socials">
-          <a href={`https://www.instagram.com/${SOCIAL.instagram}`} target="_blank" rel="noopener noreferrer" aria-label="UMBRA on Instagram (opens in a new tab)">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="5" />
-              <circle cx="12" cy="12" r="4.2" />
-              <circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none" />
-            </svg>
-            Instagram
-          </a>
-          <a href={`https://www.tiktok.com/@${SOCIAL.tiktok}`} target="_blank" rel="noopener noreferrer" aria-label="UMBRA on TikTok (opens in a new tab)">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-              <path d="M16.6 3c.3 2.2 1.6 3.6 3.9 3.8v3a7 7 0 0 1-3.8-1.2v6.2a5.8 5.8 0 1 1-5-5.7v3.1a2.8 2.8 0 1 0 1.9 2.6V3z" />
-            </svg>
-            TikTok
-          </a>
-        </div>
-        <div className="footer-big display" aria-hidden="true" style={{ marginTop: 64 }}>Umbra</div>
-        <div className="footer-bar label">
-          <span>© 2026 UMBRA</span>
-          <span>Cairo</span>
-          <a href="#top">Back to top</a>
-        </div>
-      </footer>
+
 
       {active && <ProductModal product={active} art={<Sil shape={active.shape} />} onClose={close} />}
     </div>
