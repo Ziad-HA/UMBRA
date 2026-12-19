@@ -43,6 +43,14 @@ function Shop({ navigate, wishlist, toggleWishlist, addToCart, recentSlugs = [] 
   const [sort, setSort] = useState('featured')
   const [quickProduct, setQuickProduct] = useState(null)
   const [quickSize, setQuickSize] = useState('')
+  useEffect(() => {
+    if (!quickProduct) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKeyDown = event => { if (event.key === 'Escape') setQuickProduct(null) }
+    document.addEventListener('keydown', onKeyDown)
+    return () => { document.body.style.overflow = previousOverflow; document.removeEventListener('keydown', onKeyDown) }
+  }, [quickProduct])
   const filtered = PRODUCTS.filter(p => category === 'All' || p.category === category)
   const items = [...filtered].sort((a, b) => sort === 'price-low' ? priceValue(a.price) - priceValue(b.price) : sort === 'price-high' ? priceValue(b.price) - priceValue(a.price) : sort === 'name' ? a.name.localeCompare(b.name) : 0)
   const cardProps = { navigate, wishlist, toggleWishlist, onQuickView: product => { setQuickProduct(product); setQuickSize('') } }
@@ -71,7 +79,7 @@ function Product({ slug, navigate, addToCart, wishlist, toggleWishlist }) {
         <div className="product-rule" />
         <button type="button" className={'product-save' + (wishlist.includes(product.slug) ? ' is-saved' : '')} aria-pressed={wishlist.includes(product.slug)} onClick={() => toggleWishlist(product.slug)}>{wishlist.includes(product.slug) ? '♥ Saved to wishlist' : '♡ Save to wishlist'}</button>
         <p className="label">Select size</p><div className="product-sizes">{product.sizes.map(s=><button type="button" key={s} className={size===s?'selected':''} aria-pressed={size===s} onClick={()=>{setSize(s);setAdded(false)}}>{s}</button>)}</div>
-        <details className="size-guide"><summary>Size guide <span>＋</span></summary><div className="size-guide-table"><table><thead><tr><th>Size</th><th>Chest</th><th>Length</th></tr></thead><tbody><tr><td>S</td><td>56 cm</td><td>68 cm</td></tr><tr><td>M</td><td>59 cm</td><td>71 cm</td></tr><tr><td>L</td><td>62 cm</td><td>74 cm</td></tr><tr><td>XL</td><td>65 cm</td><td>77 cm</td></tr></tbody></table><p>Illustrative measurements for this portfolio demo. Final sizing may vary by product.</p></div></details>
+        {product.sizes.length > 1 &&         <details className="size-guide"><summary>Size guide <span>＋</span></summary><div className="size-guide-table"><table><thead><tr><th>Size</th><th>Chest</th><th>Length</th></tr></thead><tbody><tr><td>S</td><td>56 cm</td><td>68 cm</td></tr><tr><td>M</td><td>59 cm</td><td>71 cm</td></tr><tr><td>L</td><td>62 cm</td><td>74 cm</td></tr><tr><td>XL</td><td>65 cm</td><td>77 cm</td></tr></tbody></table><p>Illustrative measurements for this portfolio demo. Final sizing may vary by product.</p></div></details>}
         <button type="button" className="solid-btn order-link" disabled={!size} onClick={add}>{!size ? 'Choose a size first' : added ? 'Added to bag ✓' : 'Add to bag'} <span>＋</span></button>
         <p className="label order-feedback" role="status">{added ? 'Added to your shopping bag.' : 'Choose your size, then add this piece to your bag.'}</p>
         <button type="button" className="text-link product-continue" onClick={()=>navigate('/cart')}>View shopping bag ↗</button>
