@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Hero from './Hero.jsx'
 import Sections from './Sections.jsx'
@@ -6,21 +6,101 @@ import Sound from './Sound.jsx'
 import Cursor from './Cursor.jsx'
 import Pages, { SiteFooter } from './Pages.jsx'
 import { SOCIAL } from './config.js'
-function AppLink({ to, children, ...props }) { return <a href={to} data-route="true" {...props}>{children}</a> }
+
+function AppLink({ to, children, ...props }) {
+  return <a href={to} data-route="true" {...props}>{children}</a>
+}
+
+function readCart() {
+  try { return JSON.parse(localStorage.getItem('umbra-cart') || '[]') }
+  catch { return [] }
+}
+
 export default function App() {
- const [pct,setPct]=useState(0),[done,setDone]=useState(false),[menu,setMenu]=useState(false),[path,setPath]=useState(window.location.pathname)
- const navigate=useCallback(to=>{if(!to)return;if(to!==window.location.pathname)window.history.pushState({},'',to);setPath(to);setMenu(false);window.scrollTo(0,0)},[])
- useEffect(()=>{const pop=()=>{setPath(window.location.pathname);setMenu(false);window.scrollTo(0,0)};const click=e=>{const a=e.target.closest('a[data-route="true"]');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(a.getAttribute('href'))};window.addEventListener('popstate',pop);document.addEventListener('click',click);return()=>{window.removeEventListener('popstate',pop);document.removeEventListener('click',click)}},[navigate])
- useEffect(()=>{if(pct>=1){const t=setTimeout(()=>{setDone(true);ScrollTrigger.refresh()},450);return()=>clearTimeout(t)}},[pct])
- useEffect(()=>{if(!menu)return;const old=document.body.style.overflow;document.body.style.overflow='hidden';const key=e=>e.key==='Escape'&&setMenu(false);document.addEventListener('keydown',key);return()=>{document.body.style.overflow=old;document.removeEventListener('keydown',key)}},[menu])
- const home=path==='/';const links=[['/shop','Shop'],['/lookbook','Lookbook'],['/about','About']]
- return <>
- <a className="skip" href="#main-content">Skip to content</a>
- {home&&<div className={`loader${done?' done':''}`} role="status" aria-live="polite"><div className="loader-inner"><div className="loader-word">UMBRA</div><div className="loader-bar"><i style={{transform:`scaleX(${pct})`}}/></div><div className="loader-pct label">{Math.round(pct*100)}%</div></div></div>}
- <Cursor/>
- <header className="nav"><AppLink to="/" className="nav-logo" aria-label="UMBRA home">UMBRA</AppLink><nav className="nav-links" aria-label="Primary">{links.map(([to,label])=><AppLink key={to} to={to}>{label}</AppLink>)}</nav><AppLink to="/shop" className="nav-shop">Shop the drop <span>↗</span></AppLink><button type="button" className={`nav-burger${menu?' open':''}`} aria-expanded={menu} aria-controls="site-menu" aria-label={menu?'Close menu':'Open menu'} onClick={()=>setMenu(v=>!v)}><i/><i/></button></header>
- <div id="site-menu" className={`menu${menu?' open':''}`}><nav aria-label="Mobile navigation"><AppLink to="/" onClick={()=>setMenu(false)}>Home</AppLink>{links.map(([to,label])=><AppLink key={to} to={to} onClick={()=>setMenu(false)}>{label}</AppLink>)}</nav><div className="menu-social"><a href={`https://instagram.com/${SOCIAL.instagram}`} target="_blank" rel="noreferrer">Instagram</a><a href={`https://tiktok.com/@${SOCIAL.tiktok}`} target="_blank" rel="noreferrer">TikTok</a></div></div>
- <main id="main-content" key={path}>{home?<><Hero onReady={setPct}/><Sections/></>:<Pages path={path} navigate={navigate}/>}</main>
- {!home&&<SiteFooter/>}{home&&<Sound/>}
- </>
+  const [pct, setPct] = useState(0)
+  const [done, setDone] = useState(false)
+  const [menu, setMenu] = useState(false)
+  const [path, setPath] = useState(window.location.pathname)
+  const [cart, setCart] = useState(readCart)
+
+  useEffect(() => {
+    try { localStorage.setItem('umbra-cart', JSON.stringify(cart)) } catch {}
+  }, [cart])
+
+  const cartCount = useMemo(() => cart.reduce((sum, item) => sum + item.quantity, 0), [cart])
+  const addToCart = useCallback((product, size) => {
+    if (!size) return
+    setCart(current => {
+      const key = product.slug + ':' + size
+      const existing = current.find(item => item.key === key)
+      return existing
+        ? current.map(item => item.key === key ? { ...item, quantity: item.quantity + 1 } : item)
+        : [...current, { key, slug: product.slug, name: product.name, note: product.note, price: product.price, size, quantity: 1 }]
+    })
+  }, [])
+  const updateQuantity = useCallback((key, quantity) => {
+    setCart(current => quantity < 1 ? current.filter(item => item.key !== key) : current.map(item => item.key === key ? { ...item, quantity } : item))
+  }, [])
+  const removeFromCart = useCallback(key => setCart(current => current.filter(item => item.key !== key)), [])
+  const clearCart = useCallback(() => setCart([]), [])
+
+  const navigate = useCallback(to => {
+    if (!to) return
+    if (to !== window.location.pathname) window.history.pushState({}, '', to)
+    setPath(to)
+    setMenu(false)
+    window.scrollTo(0, 0)
+  }, [])
+
+  useEffect(() => {
+    const pop = () => { setPath(window.location.pathname); setMenu(false); window.scrollTo(0, 0) }
+    const click = e => {
+      const a = e.target.closest('a[data-route="true"]')
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      e.preventDefault()
+      navigate(a.getAttribute('href'))
+    }
+    window.addEventListener('popstate', pop)
+    document.addEventListener('click', click)
+    return () => { window.removeEventListener('popstate', pop); document.removeEventListener('click', click) }
+  }, [navigate])
+
+  useEffect(() => {
+    if (pct >= 1) {
+      const t = setTimeout(() => { setDone(true); ScrollTrigger.refresh() }, 450)
+      return () => clearTimeout(t)
+    }
+  }, [pct])
+
+  useEffect(() => {
+    if (!menu) return
+    const old = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const key = e => e.key === 'Escape' && setMenu(false)
+    document.addEventListener('keydown', key)
+    return () => { document.body.style.overflow = old; document.removeEventListener('keydown', key) }
+  }, [menu])
+
+  const home = path === '/'
+  const links = [['/shop', 'Shop'], ['/lookbook', 'Lookbook'], ['/about', 'About']]
+  const pageProps = { path, navigate, cart, addToCart, updateQuantity, removeFromCart, clearCart }
+
+  return <>
+    <a className="skip" href="#main-content">Skip to content</a>
+    {home && <div className={'loader' + (done ? ' done' : '')} role="status" aria-live="polite"><div className="loader-inner"><div className="loader-word">UMBRA</div><div className="loader-bar"><i style={{ transform: 'scaleX(' + pct + ')' }} /></div><div className="loader-pct label">{Math.round(pct * 100)}%</div></div></div>}
+    <Cursor />
+    <header className="nav">
+      <AppLink to="/" className="nav-logo" aria-label="UMBRA home">UMBRA</AppLink>
+      <nav className="nav-links" aria-label="Primary">{links.map(([to, label]) => <AppLink key={to} to={to}>{label}</AppLink>)}</nav>
+      <div className="nav-actions">
+        <AppLink to="/shop" className="nav-shop">Shop the drop <span>↗</span></AppLink>
+        <AppLink to="/cart" className="nav-cart" aria-label={'Shopping bag, ' + cartCount + ' items'}>Bag <span>{cartCount}</span></AppLink>
+      </div>
+      <button type="button" className={'nav-burger' + (menu ? ' open' : '')} aria-expanded={menu} aria-controls="site-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(v => !v)}><i /><i /></button>
+    </header>
+    <div id="site-menu" className={'menu' + (menu ? ' open' : '')}><nav aria-label="Mobile navigation"><AppLink to="/" onClick={() => setMenu(false)}>Home</AppLink>{links.map(([to, label]) => <AppLink key={to} to={to} onClick={() => setMenu(false)}>{label}</AppLink>)}<AppLink to="/cart" onClick={() => setMenu(false)}>Shopping bag ({cartCount})</AppLink></nav><div className="menu-social"><a href={'https://instagram.com/' + SOCIAL.instagram} target="_blank" rel="noreferrer">Instagram</a><a href={'https://tiktok.com/@' + SOCIAL.tiktok} target="_blank" rel="noreferrer">TikTok</a></div></div>
+    <main id="main-content" key={path}>{home ? <><Hero onReady={setPct} /><Sections /></> : <Pages {...pageProps} />}</main>
+    <SiteFooter />
+    {home && <Sound />}
+  </>
 }
