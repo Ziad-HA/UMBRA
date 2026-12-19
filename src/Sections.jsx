@@ -19,12 +19,12 @@ const SHAPES = {
 
 // Placeholder catalogue — swap names, prices and images for the real ones.
 const PRODUCTS = [
-  { name: 'Umbra Heavy Hoodie', note: 'Black / 480 gsm', price: 'EGP 1,650', shape: 'hoodie', tag: 'New' },
-  { name: 'Void Tee', note: 'Black / oversized', price: 'EGP 790', shape: 'tee', tag: 'New' },
-  { name: 'Shade Cargo', note: 'Washed black', price: 'EGP 1,450', shape: 'pants' },
-  { name: 'Eclipse Zip Hoodie', note: 'Charcoal / boxy', price: 'EGP 1,850', shape: 'hoodie' },
-  { name: 'Night Cap', note: 'Black / one size', price: 'EGP 450', shape: 'cap', sizes: ['One size'] },
-  { name: 'Dusk Longsleeve', note: 'Off-black / heavy', price: 'EGP 950', shape: 'tee' },
+  { slug: 'umbra-heavy-hoodie', name: 'Umbra Heavy Hoodie', note: 'Black / 480 gsm', price: 'EGP 1,650', shape: 'hoodie', tag: 'New', sizes: ['S','M','L','XL'] },
+  { slug: 'void-tee', name: 'Void Tee', note: 'Black / oversized', price: 'EGP 790', shape: 'tee', tag: 'New', sizes: ['S','M','L','XL'] },
+  { slug: 'shade-cargo', name: 'Shade Cargo', note: 'Washed black', price: 'EGP 1,450', shape: 'pants', sizes: ['S','M','L','XL'] },
+  { slug: 'eclipse-zip-hoodie', name: 'Eclipse Zip Hoodie', note: 'Charcoal / boxy', price: 'EGP 1,850', shape: 'hoodie', sizes: ['S','M','L','XL'] },
+  { slug: 'night-cap', name: 'Night Cap', note: 'Black / one size', price: 'EGP 450', shape: 'cap', sizes: ['One size'] },
+  { slug: 'dusk-longsleeve', name: 'Dusk Longsleeve', note: 'Off-black / heavy', price: 'EGP 950', shape: 'tee', sizes: ['S','M','L','XL'] },
 ]
 
 const LOOKS = [
@@ -61,7 +61,7 @@ function Words({ text }) {
   ))
 }
 
-export default function Sections() {
+export default function Sections({ addToCart, wishlist = [], toggleWishlist }) {
   const root = useRef(null)
   const [active, setActive] = useState(null)
   const close = useCallback(() => setActive(null), [])
@@ -163,7 +163,7 @@ export default function Sections() {
 
 
 
-      {active && <ProductModal product={active} art={<Sil shape={active.shape} />} onClose={close} />}
+      {active && <ProductModal product={active} art={<Sil shape={active.shape} />} onClose={close} onAdd={(size) => { addToCart?.(active, size); close() }} saved={wishlist.includes(active.slug)} onToggleWishlist={() => toggleWishlist?.(active.slug, active.name)} />}
     </div>
   )
 }

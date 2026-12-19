@@ -189,10 +189,22 @@ export default function Hero({ onReady }) {
         render()
       }
       size()
-      const onResize = () => size()
+      let lastW = cv.clientWidth, lastH = cv.clientHeight, raf = 0
+      const onResize = () => {
+        if (raf) return
+        raf = requestAnimationFrame(() => {
+          raf = 0
+          const w = cv.clientWidth, h = cv.clientHeight
+          // Ignore height-only jitter (mobile URL bar) so the canvas
+          // does not resize/redraw mid-scrub.
+          if (w === lastW && Math.abs(h - lastH) < 120) return
+          lastW = w; lastH = h; size()
+        })
+      }
       window.addEventListener('resize', onResize)
       const cleanup = () => {
         window.removeEventListener('resize', onResize)
+        cancelAnimationFrame(raf)
         redraw.current = null
       }
 
@@ -243,13 +255,13 @@ export default function Hero({ onReady }) {
       // pin distance. Captions are spread across the whole timeline and
       // overlap on the way in/out, so the hero never sits empty while the
       // frames turn: a 0-3.4, b 3.0-7.0, c 6.8-10.
-      tl.to('.hero-cap.a', { opacity: 0, y: -40, duration: 0.8, ease: 'power3.in' }, 2.6)
+      tl.to('.hero-cap.a', { autoAlpha: 0, y: -40, duration: 0.8, ease: 'power3.in' }, 2.6)
       const cap = (sel, at, hold) => {
-        tl.fromTo(sel, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, at)
-        tl.to(sel, { opacity: 0, y: -40, duration: 0.8, ease: 'power3.in' }, at + hold)
+        tl.fromTo(sel, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out' }, at)
+        tl.to(sel, { autoAlpha: 0, y: -40, duration: 0.8, ease: 'power3.in' }, at + hold)
       }
       cap('.hero-cap.b', 3.0, 3.2)
-      tl.fromTo('.hero-cap.c', { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.9, ease: 'power3.out' }, 6.8)
+      tl.fromTo('.hero-cap.c', { autoAlpha: 0, scale: 0.94 }, { autoAlpha: 1, scale: 1, duration: 0.9, ease: 'power3.out' }, 6.8)
 
       render()
       ScrollTrigger.refresh()

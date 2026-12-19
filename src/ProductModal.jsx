@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 
-export default function ProductModal({ product, art, onClose }) {
+export default function ProductModal({ product, art, onClose, onAdd, saved, onToggleWishlist }) {
   const sizes = product.sizes || ['S', 'M', 'L', 'XL']
   const oneSize = sizes.length === 1
   const [size, setSize] = useState(oneSize ? sizes[0] : null)
-  const [copied, setCopied] = useState(false)
   const box = useRef(null)
   const closeBtn = useRef(null)
 
@@ -60,7 +59,7 @@ export default function ProductModal({ product, art, onClose }) {
                   key={s}
                   className={`size${size === s ? ' on' : ''}`}
                   aria-pressed={size === s}
-                  onClick={() => { setSize(s); setCopied(false) }}
+                  onClick={() => setSize(s)}
                 >
                   {s}
                 </button>
@@ -68,8 +67,14 @@ export default function ProductModal({ product, art, onClose }) {
             </div>
           </fieldset>
 
-          <a className="order-btn" href="/shop" data-route="true" onClick={onClose}>Explore the shop ↗</a>
-          <p className="modal-hint label" role="status">Portfolio preview only. Add pieces to your bag from the shop.</p>
+          <button type="button" className="order-btn" disabled={!size} onClick={() => onAdd?.(size)}>
+            {size ? 'Add to bag' : 'Choose a size first'} <span aria-hidden="true">＋</span>
+          </button>
+          <div className="modal-actions">
+            <button type="button" className={'product-save' + (saved ? ' is-saved' : '')} aria-pressed={!!saved} onClick={onToggleWishlist}>{saved ? '♥ In your wishlist' : '♡ Add to wishlist'}</button>
+            <a className="text-link" href={`/product/${product.slug}`} data-route="true" onClick={onClose}>View full details ↗</a>
+          </div>
+          <p className="modal-hint label" role="status">{size ? `${product.name} / ${size} — ready to add.` : 'Pick a size to add this piece to your bag.'}</p>
         </div>
       </div>
     </div>

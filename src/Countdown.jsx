@@ -6,8 +6,13 @@ export default function Countdown({ to }) {
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(t)
+    let t
+    const start = () => { t = setInterval(() => setNow(Date.now()), 1000) }
+    const stop = () => clearInterval(t)
+    const onVis = () => { stop(); if (!document.hidden) { setNow(Date.now()); start() } }
+    start()
+    document.addEventListener('visibilitychange', onVis)
+    return () => { stop(); document.removeEventListener('visibilitychange', onVis) }
   }, [])
 
   const ms = new Date(to).getTime() - now

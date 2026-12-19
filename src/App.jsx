@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Hero from './Hero.jsx'
 import Sections from './Sections.jsx'
 import Logo, { LogoMark } from './Logo.jsx'
-import Pages, { SiteFooter } from './Pages.jsx'
+import SiteFooter from './Footer.jsx'
+
+// Inner pages load on demand so the home hero ships less JS up front.
+const Pages = lazy(() => import('./Pages.jsx'))
 import { SOCIAL } from './config.js'
 
 function AppLink({ to, children, ...props }) {
@@ -58,7 +61,8 @@ export default function App() {
   }, [recentSlugs])
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
+    let current = false
+    const onScroll = () => { const next = window.scrollY > 24; if (next !== current) { current = next; setScrolled(next) } }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -94,7 +98,11 @@ export default function App() {
   }, [])
   const removeFromCart = useCallback(key => setCart(current => current.filter(item => item.key !== key)), [])
   const clearCart = useCallback(() => setCart([]), [])
-  const toggleWishlist = useCallback(slug => setWishlist(current => current.includes(slug) ? current.filter(item => item !== slug) : [...current, slug]), [])
+  const toggleWishlist = useCallback((slug, name) => {
+    const saved = wishlist.includes(slug)
+    setToast(saved ? `${name || 'Piece'} removed from your wishlist` : `${name || 'Piece'} added to your wishlist`)
+    setWishlist(current => saved ? current.filter(item => item !== slug) : [...current, slug])
+  }, [wishlist])
 
   const navigate = useCallback(to => {
     if (!to) return
@@ -167,7 +175,7 @@ export default function App() {
 
   return <>
     <a className="skip" href="#main-content">Skip to content</a>
-    {home && <div className={'loader' + (done ? ' done' : '')} role="status" aria-live="polite"><div className="loader-inner"><LogoMark className="loader-mark" /><div className="loader-word">UMBRA</div><div className="loader-bar"><i style={{ transform: 'scaleX(' + pct + ')' }} /></div><div className="loader-pct label">{Math.round(pct * 100)}%</div></div></div>}
+    {home && <div className={'loader' + (done ? ' done' : '')} role="status" aria-live="polite"><div className="loader-inner"><LogoMark className="loader-mark" /><div className="loader-word">UMBRA</div><div className="loader-bar"><i style={{ transform: 'scaleX(' + pct + ')' }} /></div><div className="loader-pct label" aria-hidden="true">{Math.round(pct * 100)}%</div><span className="sr-only">Loading UMBRA</span></div></div>}
     <header className={'nav' + (scrolled ? ' is-scrolled' : '')}>
       <AppLink to="/" className="nav-logo" aria-label="UMBRA home"><Logo /></AppLink>
       <nav className="nav-links" aria-label="Primary">{links.map(([to, label]) => <AppLink key={to} to={to} aria-current={path === to ? 'page' : undefined}>{label}</AppLink>)}</nav>
@@ -193,12 +201,12 @@ export default function App() {
       </nav>
       {(SOCIAL.instagram || SOCIAL.tiktok) && <div className="menu-social">{SOCIAL.instagram && <a href={'https://instagram.com/' + SOCIAL.instagram} target="_blank" rel="noreferrer">Instagram ↗</a>}{SOCIAL.tiktok && <a href={'https://tiktok.com/@' + SOCIAL.tiktok} target="_blank" rel="noreferrer">TikTok ↗</a>}</div>}
     </div>
-    <main id="main-content" key={path} tabIndex={-1}>{home ? <><Hero onReady={setPct} /><Sections /></> : <Pages {...pageProps} />}</main>
+    <main id="main-content" key={path} tabIndex={-1}>{home ? <><Hero onReady={setPct} /><Sections addToCart={addToCart} wishlist={wishlist} toggleWishlist={toggleWishlist} /></> : <Suspense fallback={<div className="inner-page page-loading" role="status"><p className="label">Loading…</p></div>}><Pages {...pageProps} /></Suspense>}</main>
     <SiteFooter />
     <div className={'cart-drawer-backdrop' + (cartOpen ? ' is-open' : '')} onClick={() => setCartOpen(false)} aria-hidden={!cartOpen} />
     <aside className={'cart-drawer' + (cartOpen ? ' is-open' : '')} role="dialog" aria-modal="true" aria-label="Shopping bag" aria-hidden={!cartOpen} inert={!cartOpen}>
       <div className="cart-drawer-head"><div><p className="label">UMBRA / Your selection</p><h2>Shopping bag <span>{cartCount}</span></h2></div><button type="button" className="drawer-close" onClick={() => setCartOpen(false)} aria-label="Close shopping bag">×</button></div>
-      {!cart.length ? <div className="drawer-empty"><p className="label">Your bag is empty.</p><button type="button" className="text-link" onClick={() => { setCartOpen(false); navigate('/shop') }}>Explore the drop ↗</button></div> : <><div className="cart-drawer-items">{cart.map(item => <article className="drawer-item" key={item.key}><div><strong>{item.name}</strong><p>{item.size} / {item.price}</p><div className="drawer-qty"><button type="button" aria-label={'Decrease '+item.name} disabled={item.quantity <= 1} onClick={() => updateQuantity(item.key,item.quantity-1)}>−</button><span>{item.quantity}</span><button type="button" aria-label={'Increase '+item.name} disabled={item.quantity >= 99} onClick={() => updateQuantity(item.key,item.quantity+1)}>＋</button><button type="button" className="drawer-remove" onClick={() => removeFromCart(item.key)}>Remove</button></div></div><b>{item.price}</b></article>)}</div><div className="cart-drawer-foot"><p><span>Subtotal</span><strong>EGP {cart.reduce((sum,item)=>sum+(Number(String(item.price).replace(/[^0-9]/g,''))||0)*item.quantity,0).toLocaleString('en-US')}</strong></p><button type="button" className="solid-btn" onClick={() => { setCartOpen(false); navigate('/cart') }}>View bag & checkout ↗</button></div></>}
+      {!cart.length ? <div className="drawer-empty"><p className="label">Your bag is empty.</p><button type="button" className="text-link" onClick={() => { setCartOpen(false); navigate('/shop') }}>Explore the drop ↗</button></div> : <><div className="cart-drawer-items">{cart.map(item => <article className="drawer-item" key={item.key}><div><strong>{item.name}</strong><p>{item.size} / {item.price}</p><div className="drawer-qty"><button type="button" aria-label={'Decrease '+item.name} disabled={item.quantity <= 1} onClick={() => updateQuantity(item.key,item.quantity-1)}>−</button><span>{item.quantity}</span><button type="button" aria-label={'Increase '+item.name} disabled={item.quantity >= 99} onClick={() => updateQuantity(item.key,item.quantity+1)}>＋</button><button type="button" className="drawer-remove" onClick={() => removeFromCart(item.key)}>Remove</button></div></div><b>{'EGP ' + ((Number(String(item.price).replace(/[^0-9]/g,''))||0)*item.quantity).toLocaleString('en-US')}</b></article>)}</div><div className="cart-drawer-foot"><p><span>Subtotal</span><strong>EGP {cart.reduce((sum,item)=>sum+(Number(String(item.price).replace(/[^0-9]/g,''))||0)*item.quantity,0).toLocaleString('en-US')}</strong></p><button type="button" className="solid-btn" onClick={() => { setCartOpen(false); navigate('/cart') }}>View bag & checkout ↗</button></div></>}
     </aside>
     <div className={'site-toast' + (toast ? ' is-visible' : '')} role="status" aria-live="polite">{toast}</div>
   </>

@@ -1199,3 +1199,55 @@ body::after {
   .nav, .nav-shop, .nav-shop span, .nav-burger i, .menu nav a { transition: none !important; }
   .menu nav a { opacity: 1; transform: none; }
 }
+
+/* ============================================================
+   Skills pass (2026-12-19): ui_ux_pro_max + frontend_design
+   + web_design_guidelines + accessibility + performance.
+   Red is only the live/new signal; bronze carries emphasis.
+   ============================================================ */
+:root { --ink-dim: rgba(236, 231, 220, 0.62); }
+.display, .page-head h1, .section-head h2 { text-wrap: balance; }
+p { text-wrap: pretty; }
+.manifesto-text em, .page-head h1 em { color: var(--bronze-lt); }
+.page-head > .label, .product-details > .label:first-child { color: var(--bronze-lt); }
+.loader-bar i, .hero-progress i { background: var(--bronze); }
+.hero-side span, .card-index { color: rgba(236, 231, 220, 0.62); }
+.newsletter-form input::placeholder, .checkout-form input::placeholder { color: rgba(236, 231, 220, 0.55); }
+.newsletter-form input { height: 48px; }
+.newsletter-form button { min-height: 48px; }
+button:active, .solid-btn:active, .ghost-btn:active { transform: scale(0.985); }
+.solid-btn, .ghost-btn, .order-btn { transition: background 0.25s ease, color 0.25s ease, transform 0.15s ease, opacity 0.2s ease; }
+.order-btn:disabled { background: transparent; color: var(--ink-dim); border: 1px solid var(--line); cursor: not-allowed; }
+.modal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 16px; }
+.page-loading { min-height: 60svh; display: grid; place-items: center; }
+
+/* Cards: hover and keyboard focus get the same lift */
+.card-btn, .store-card-link { transition: transform 0.35s var(--ease-out); }
+.card-btn:hover, .card-btn:focus-visible, .store-card-link:hover, .store-card-link:focus-visible { transform: translateY(-4px); }
+.store-card:focus-within .store-card-media { border-color: rgba(154, 139, 116, 0.5); }
+.store-card:focus-within .store-card-cta { opacity: 1; transform: none; }
+.quick-view-button:focus-visible { opacity: 1; transform: none; }
+@media (hover: none) {
+  .quick-view-button { display: inline-flex; align-items: center; min-height: 44px; opacity: 1; transform: none; }
+  .store-card-cta { opacity: 1; transform: none; }
+}
+
+/* Shop toolbar stays reachable while filtering a long grid */
+.shop-toolbar {
+  position: sticky; top: 68px; z-index: 20;
+  padding: 12px 0; margin-inline: -4px; padding-inline: 4px;
+  background: rgba(11, 11, 10, 0.88);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line-soft);
+}
+@media (max-width: 760px) { .shop-toolbar { top: 60px; } }
+
+/* Lookbook tiles respond quietly */
+.lookbook-tile { transition: border-color 0.35s ease; }
+.lookbook-tile:hover { border-color: rgba(154, 139, 116, 0.45); }
+.lookbook-tile .lookbook-mark { transition: transform 0.6s var(--ease-out), color 0.35s ease; }
+.lookbook-tile:hover .lookbook-mark { transform: translate(-6px, -6px); color: rgba(236, 231, 220, 0.09); }
+
+@media (prefers-reduced-motion: reduce) {
+  .card-btn, .store-card-link, .lookbook-tile .lookbook-mark, button:active { transition: none !important; transform: none !important; }
+}
