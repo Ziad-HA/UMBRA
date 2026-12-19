@@ -98,7 +98,7 @@ export default function App() {
       </div>
       <button type="button" className={'nav-burger' + (menu ? ' open' : '')} aria-expanded={menu} aria-controls="site-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(v => !v)}><i /><i /></button>
     </header>
-    <div id="site-menu" className={'menu' + (menu ? ' open' : '')}><nav aria-label="Mobile navigation"><AppLink to="/" onClick={() => setMenu(false)}>Home</AppLink>{links.map(([to, label]) => <AppLink key={to} to={to} onClick={() => setMenu(false)}>{label}</AppLink>)}<AppLink to="/cart" onClick={() => setMenu(false)}>Shopping bag ({cartCount})</AppLink></nav><div className="menu-social"><a href={'https://instagram.com/' + SOCIAL.instagram} target="_blank" rel="noreferrer">Instagram</a><a href={'https://tiktok.com/@' + SOCIAL.tiktok} target="_blank" rel="noreferrer">TikTok</a></div></div>
+    <div id="site-menu" className={'menu' + (menu ? ' open' : '')}><nav aria-label="Mobile navigation"><AppLink to="/" onClick={() => setMenu(false)}>Home</AppLink>{links.map(([to, label]) => <AppLink key={to} to={to} onClick={() => setMenu(false)}>{label}</AppLink>)}<AppLink to="/cart" onClick={() => setMenu(false)}>Shopping bag ({cartCount})</AppLink></nav>{(SOCIAL.instagram || SOCIAL.tiktok) && <div className="menu-social">{SOCIAL.instagram && <a href={'https://instagram.com/' + SOCIAL.instagram} target="_blank" rel="noreferrer">Instagram</a>}{SOCIAL.tiktok && <a href={'https://tiktok.com/@' + SOCIAL.tiktok} target="_blank" rel="noreferrer">TikTok</a>}</div>}</div>
     <main id="main-content" key={path}>{home ? <><Hero onReady={setPct} /><Sections /></> : <Pages {...pageProps} />}</main>
     <SiteFooter />
     {home && <Sound />}
