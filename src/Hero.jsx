@@ -20,7 +20,10 @@ const loadImage = (url) =>
 
 const getManifest = async (dir) => {
   try {
-    const r = await fetch(`${dir}/manifest.json`, { cache: 'no-cache' })
+    const r = await fetch(`${dir}/manifest.json`, {
+      cache: 'no-cache',
+      signal: AbortSignal.timeout(4000),
+    })
     if (r.ok && (r.headers.get('content-type') || '').includes('json')) {
       const m = await r.json()
       return m && m.count ? m : null
@@ -65,7 +68,8 @@ export default function Hero({ onReady }) {
   useEffect(() => {
     let cancelled = false
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const small = window.innerWidth < 760 || navigator.connection?.saveData
+    const saveData = Boolean(navigator.connection?.saveData)
+    const small = window.innerWidth < 760 || saveData
 
     const run = async () => {
       // Phones prefer the lighter /frames-m set; fall back to every 2nd desktop frame.
@@ -108,17 +112,31 @@ export default function Hero({ onReady }) {
       }
 
       let done = 0
-      await Promise.all(
+      let unlocked = false
+      const headLoad = Promise.all(
         head.map(async (k) => {
           list[k] = await loadImage(url(k))
           done++
-          if (!cancelled) onReady(done / head.length, false)
+          if (!cancelled && !unlocked) onReady(done / head.length, false)
+          if (unlocked) redraw.current?.()
         }),
       )
+      // Never trap the visitor on the loader: if the head frames hang
+      // (slow network, stalled request), unlock after 6s and let the
+      // frames that do arrive fill in behind the page.
+      await Promise.race([
+        headLoad,
+        new Promise((res) => setTimeout(res, 6000)),
+      ])
       if (cancelled) return
+      unlocked = true
       setTotal(n)
       onReady(1, false)
       setLoaded(true)
+
+      // Data Saver: the head frames are enough. Do not stream the
+      // remaining sequence in the background.
+      if (saveData) return
 
       // Stream the remainder in the background.
       const queue = [...coarse, ...rest]

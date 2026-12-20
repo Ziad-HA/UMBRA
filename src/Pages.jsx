@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Countdown from './Countdown.jsx'
-import { DROP_DATE, SOCIAL } from './config.js'
+import { SOCIAL } from './config.js'
 import { LogoMark } from './Logo.jsx'
 
 const SHAPES = {
@@ -71,7 +71,7 @@ function Shop({ navigate, wishlist, toggleWishlist, addToCart, recentSlugs = [] 
   const cardProps = { navigate, wishlist, toggleWishlist, onQuickView: product => { setQuickProduct(product); setQuickSize('') } }
   return <div className="inner-page shop-page">
     <PageHead eyebrow="Season 01 / The collection" title={<>The<br/><em>Drop.</em></>} copy="Uniforms for the hours that belong to you. Explore the first UMBRA collection." />
-    <div className="shop-toolbar"><Countdown to={DROP_DATE} /><div className="filters" role="group" aria-label="Filter products by category">{CATEGORIES.map(c => <button key={c} type="button" className={category === c ? 'active' : ''} aria-pressed={category === c} onClick={() => setCategory(c)}>{c}</button>)}</div></div>
+    <div className="shop-toolbar"><Countdown /><div className="filters" role="group" aria-label="Filter products by category">{CATEGORIES.map(c => <button key={c} type="button" className={category === c ? 'active' : ''} aria-pressed={category === c} onClick={() => setCategory(c)}>{c}</button>)}</div></div>
     <div className="shop-results-bar"><p className="label results-count">{String(items.length).padStart(2,'0')} pieces / {category}</p><label className="sort-control">Sort by <select value={sort} onChange={e => setSort(e.target.value)}><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select></label></div>
     <h2 className="sr-only">{category === 'All' ? 'All pieces' : category}</h2><div className="store-grid">{items.map(p => <ProductCard key={p.slug} product={p} {...cardProps} />)}</div>
     {recentSlugs.length > 0 && <section className="recently-viewed"><div className="section-head"><h2 className="display">Recently<br/>viewed.</h2></div><div className="store-grid">{recentSlugs.map(slug => PRODUCTS.find(product => product.slug === slug)).filter(Boolean).map(product => <ProductCard key={product.slug} product={product} {...cardProps}/>)}</div></section>}

@@ -5,7 +5,7 @@ import { useGSAP } from '@gsap/react'
 import Countdown from './Countdown.jsx'
 import ProductModal from './ProductModal.jsx'
 import { LogoMark } from './Logo.jsx'
-import { DROP_DATE, SOCIAL } from './config.js'
+import { SOCIAL } from './config.js'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
@@ -113,7 +113,7 @@ export default function Sections({ addToCart, wishlist = [], toggleWishlist }) {
           <h2 className="display reveal-words" id="drop-h"><Words text="Drop 01" /></h2>
           <span className="label">06 pieces / limited</span>
         </div>
-        <Countdown to={DROP_DATE} />
+        <Countdown />
         <div className="grid">
           {PRODUCTS.map((p, i) => (
             <article className="card" key={p.name}>

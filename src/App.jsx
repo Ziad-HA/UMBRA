@@ -126,6 +126,12 @@ export default function App() {
     return () => { window.removeEventListener('popstate', pop); document.removeEventListener('click', click) }
   }, [navigate])
 
+  // Hard fallback: the loader must never outlive a hung hero preload.
+  useEffect(() => {
+    const t = setTimeout(() => setDone(true), 9000)
+    return () => clearTimeout(t)
+  }, [])
+
   useEffect(() => {
     if (pct >= 1) {
       const t = setTimeout(() => { setDone(true); ScrollTrigger.refresh() }, 450)
