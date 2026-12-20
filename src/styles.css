@@ -1353,3 +1353,45 @@ button:active, .solid-btn:active, .ghost-btn:active { transform: scale(0.985); }
 .phase-2 { background: linear-gradient(to bottom, var(--phase-2-top), var(--phase-2-bottom)); }
 .phase-3 { background: linear-gradient(to bottom, var(--phase-3-top), var(--phase-3-bottom)); }
 .phase-totality { background: linear-gradient(to bottom, var(--phase-3-bottom), var(--phase-totality)) !important; }
+
+/* ============================================================
+   Pinned manifesto + Hyper Text nav (2026-12-20 upgrade)
+   Sticky stage (GSAP pin is unreliable on his devices) with a
+   GSAP scrub: words fill with colour while the eclipse shadow
+   crosses. Reduced motion: no tall section, text fully coloured.
+   ============================================================ */
+.manifesto { overflow: clip; border-top: 1px solid var(--line); }
+.manifesto-sticky {
+  position: relative;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(52px, 7.5vw, 104px) var(--pad);
+}
+.manifesto-sticky > *:not(.manifesto-eclipse):not(.manifesto-mark) { position: relative; z-index: 1; }
+.manifesto-eclipse {
+  position: absolute; z-index: 0; pointer-events: none;
+  right: calc(var(--pad) * -0.6); top: 50%;
+  width: clamp(240px, 34vw, 480px); height: auto; aspect-ratio: 1;
+  transform: translateY(-50%); opacity: 0.5;
+}
+.manifesto-eclipse i { background: #080807; }
+.manifesto-text .ln { display: block; overflow: visible; }
+.manifesto-text .mw-accent { color: var(--bronze-lt); }
+@media (prefers-reduced-motion: no-preference) {
+  .manifesto { height: 240svh; }
+  .manifesto-sticky {
+    position: sticky; top: 0; min-height: 100svh;
+    padding-top: calc(84px + env(safe-area-inset-top));
+    padding-bottom: clamp(40px, 6vw, 72px);
+  }
+}
+@media (max-width: 760px) {
+  .manifesto-sticky { padding: 48px 20px; }
+  .manifesto-eclipse { width: 62vw; right: -24vw; opacity: 0.35; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 760px) {
+  .manifesto { height: 200svh; }
+  .manifesto-sticky { padding: calc(76px + env(safe-area-inset-top)) 20px 40px; }
+}
+
+/* Hyper Text scramble on nav links: same length, no layout shift. */
+.hyper-text { display: inline-block; font-variant-numeric: tabular-nums; }

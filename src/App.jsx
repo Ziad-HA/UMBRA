@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Hero from './Hero.jsx'
 import Sections from './Sections.jsx'
@@ -11,6 +11,50 @@ import { SOCIAL } from './config.js'
 
 function AppLink({ to, children, ...props }) {
   return <a href={to} data-route="true" {...props}>{children}</a>
+}
+
+/* Hyper Text: nav label scrambles then resolves left-to-right on
+   hover/focus. Decorative only (aria-hidden; the link carries the
+   real label), same character count so nothing shifts, and it
+   never runs under prefers-reduced-motion. */
+const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/—'
+function HyperText({ text }) {
+  const ref = useRef(null)
+  const timer = useRef(0)
+  const scramble = () => {
+    const el = ref.current
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    window.clearInterval(timer.current)
+    let frame = 0
+    const total = Math.max(10, text.length * 3)
+    timer.current = window.setInterval(() => {
+      frame += 1
+      const solved = Math.floor((frame / total) * text.length)
+      el.textContent = text.split('').map((ch, i) =>
+        ch === ' ' || i < solved ? ch : SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)],
+      ).join('')
+      if (frame >= total) { window.clearInterval(timer.current); el.textContent = text }
+    }, 28)
+  }
+  const reset = () => { window.clearInterval(timer.current); if (ref.current) ref.current.textContent = text }
+  // Listen on the parent link so keyboard focus scrambles too.
+  useEffect(() => {
+    const link = ref.current?.closest('a')
+    if (!link) return undefined
+    link.addEventListener('mouseenter', scramble)
+    link.addEventListener('mouseleave', reset)
+    link.addEventListener('focus', scramble)
+    link.addEventListener('blur', reset)
+    return () => {
+      window.clearInterval(timer.current)
+      link.removeEventListener('mouseenter', scramble)
+      link.removeEventListener('mouseleave', reset)
+      link.removeEventListener('focus', scramble)
+      link.removeEventListener('blur', reset)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text])
+  return <span ref={ref} className="hyper-text" aria-hidden="true">{text}</span>
 }
 
 function readSavedSlugs() {
@@ -184,11 +228,11 @@ export default function App() {
     {home && <div className={'loader' + (done ? ' done' : '')} role="status" aria-live="polite"><div className="loader-inner"><LogoMark className="loader-mark" /><div className="loader-word">UMBRA</div><div className="loader-bar"><i style={{ transform: 'scaleX(' + pct + ')' }} /></div><div className="loader-pct label" aria-hidden="true">{Math.round(pct * 100)}%</div><span className="sr-only">Loading UMBRA</span></div></div>}
     <header className={'nav' + (scrolled ? ' is-scrolled' : '')}>
       <AppLink to="/" className="nav-logo" aria-label="UMBRA home"><Logo /></AppLink>
-      <nav className="nav-links" aria-label="Primary">{links.map(([to, label]) => <AppLink key={to} to={to} aria-current={path === to ? 'page' : undefined}>{label}</AppLink>)}</nav>
+      <nav className="nav-links" aria-label="Primary">{links.map(([to, label]) => <AppLink key={to} to={to} aria-label={label} aria-current={path === to ? 'page' : undefined}><HyperText text={label} /></AppLink>)}</nav>
       <div className="nav-actions">
-        <AppLink to="/wishlist" className="nav-wishlist" aria-current={path === '/wishlist' ? 'page' : undefined} aria-label={'Wishlist, ' + wishlist.length + ' items'}><span className="nav-action-label">Wishlist</span> <span className={'nav-badge' + (wishlist.length ? ' has-items' : '')}>{wishlist.length}</span></AppLink>
-        <AppLink to="/shop" className="nav-shop">Shop the drop <span aria-hidden="true">↗</span></AppLink>
-        <AppLink to="/cart" className="nav-cart" aria-label={'Shopping bag, ' + cartCount + ' items'} onClick={e => { e.preventDefault(); setCartOpen(true) }}><span className="nav-action-label">Bag</span> <span className={'nav-badge' + (cartCount ? ' has-items' : '')}>{cartCount}</span></AppLink>
+        <AppLink to="/wishlist" className="nav-wishlist" aria-current={path === '/wishlist' ? 'page' : undefined} aria-label={'Wishlist, ' + wishlist.length + ' items'}><span className="nav-action-label"><HyperText text="Wishlist" /></span> <span className={'nav-badge' + (wishlist.length ? ' has-items' : '')}>{wishlist.length}</span></AppLink>
+        <AppLink to="/shop" className="nav-shop" aria-label="Shop the drop"><HyperText text="Shop the drop" /> <span aria-hidden="true">↗</span></AppLink>
+        <AppLink to="/cart" className="nav-cart" aria-label={'Shopping bag, ' + cartCount + ' items'} onClick={e => { e.preventDefault(); setCartOpen(true) }}><span className="nav-action-label"><HyperText text="Bag" /></span> <span className={'nav-badge' + (cartCount ? ' has-items' : '')}>{cartCount}</span></AppLink>
       </div>
       <button type="button" className={'nav-burger' + (menu ? ' open' : '')} aria-expanded={menu} aria-controls="site-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(v => !v)}><i /><i /></button>
     </header>
@@ -196,9 +240,9 @@ export default function App() {
       <p className="menu-eyebrow label">UMBRA — Season 01 / Alexandria</p>
       <nav aria-label="Mobile navigation">
         {[['/', 'Home'], ...links, ['/wishlist', 'Wishlist'], ['/cart', 'Shopping bag']].map(([to, label], i) => (
-          <AppLink key={to} to={to} aria-current={path === to ? 'page' : undefined} onClick={() => setMenu(false)}>
+          <AppLink key={to} to={to} aria-label={label} aria-current={path === to ? 'page' : undefined} onClick={() => setMenu(false)}>
             <span className="menu-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            <span className="menu-label">{label}</span>
+            <span className="menu-label"><HyperText text={label} /></span>
             {to === '/wishlist' && <span className={'nav-badge' + (wishlist.length ? ' has-items' : '')}>{wishlist.length}</span>}
             {to === '/cart' && <span className={'nav-badge' + (cartCount ? ' has-items' : '')}>{cartCount}</span>}
             <span className="menu-arrow" aria-hidden="true">↗</span>

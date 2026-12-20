@@ -63,6 +63,16 @@ function Words({ text }) {
   ))
 }
 
+/* Manifesto words: fully coloured by default (reduced motion / no JS);
+   GSAP dims then fills them word by word as the pinned section scrolls. */
+function ManifestoWords({ text, accent = '' }) {
+  return text.split(' ').map((w, i) => (
+    <Fragment key={i}>
+      <span className={'mw' + (w === accent ? ' mw-accent' : '')}>{w}</span>{' '}
+    </Fragment>
+  ))
+}
+
 export default function Sections({ addToCart, wishlist = [], toggleWishlist }) {
   const root = useRef(null)
   const [active, setActive] = useState(null)
@@ -92,7 +102,6 @@ export default function Sections({ addToCart, wishlist = [], toggleWishlist }) {
       })
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.set('.card', { opacity: 0, y: 40 })
-        gsap.set('.manifesto-text .ln > span', { yPercent: 105 })
         // Product cards: batch reveal.
         ScrollTrigger.batch('.card', {
           start: 'top 88%',
@@ -108,11 +117,25 @@ export default function Sections({ addToCart, wishlist = [], toggleWishlist }) {
           })
         })
 
-        // Manifesto lines slide up from masks.
-        gsap.to('.manifesto-text .ln > span', {
-          yPercent: 0, duration: 1.1, ease: 'power4.out', stagger: 0.12,
-          scrollTrigger: { trigger: '.manifesto-text', start: 'top 80%', once: true },
+        // Pinned manifesto (sticky stage + scrub, the pattern that is
+        // reliable on his devices): words fill with colour one by one
+        // while the eclipse shadow crosses the disc behind them —
+        // Phase 02 darkening, in step with the phase rail.
+        const manifestoTl = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: { trigger: '.manifesto', start: 'top top', end: 'bottom bottom', scrub: 0.6 },
         })
+        manifestoTl
+          .fromTo('.manifesto-eclipse', { '--shadow-x': '74%' }, { '--shadow-x': '6%', duration: 1 }, 0)
+          .fromTo('.manifesto-text .mw',
+            { color: 'rgba(236, 231, 220, 0.14)' },
+            {
+              color: (i, el) => (el.classList.contains('mw-accent') ? '#c4b299' : '#ece9e4'),
+              duration: 0.12, stagger: 0.055,
+            }, 0)
+          .fromTo('.manifesto-sub .mw',
+            { color: 'rgba(236, 231, 220, 0.14)' },
+            { color: 'rgba(236, 231, 220, 0.72)', duration: 0.08, stagger: 0.016 }, 0.52)
 
         // Lookbook parallax (animate children, never the trigger itself).
         gsap.utils.toArray('.look-panel').forEach((panel) => {
@@ -159,18 +182,21 @@ export default function Sections({ addToCart, wishlist = [], toggleWishlist }) {
         </div>
       </section>
 
-      <section className="section manifesto phase-section phase-2" id="manifesto" aria-labelledby="man-h">
-        <PhaseHead phase={1} />
-        <LogoMark className="manifesto-mark" />
-        <p className="label" style={{ marginBottom: 28 }} id="man-h">Manifesto</p>
-        <h2 className="display manifesto-text">
-          <span className="ln"><span>We do not</span></span>
-          <span className="ln"><span>chase the light.</span></span>
-          <span className="ln"><span>We wear the <em>dark</em>.</span></span>
-        </h2>
-        <p className="manifesto-sub reveal-words">
-          <Words text="UMBRA is streetwear for people who move after midnight. Heavy cotton, clean cuts, no logos shouting for attention." />
-        </p>
+      <section className="manifesto phase-section phase-2" id="manifesto" aria-labelledby="man-h">
+        <div className="manifesto-sticky">
+          <PhaseHead phase={1} />
+          <EclipseDisc className="manifesto-eclipse" shadow="6%" />
+          <LogoMark className="manifesto-mark" />
+          <p className="label" style={{ marginBottom: 28 }} id="man-h">Manifesto</p>
+          <h2 className="display manifesto-text">
+            <span className="ln"><ManifestoWords text="We do not" /></span>
+            <span className="ln"><ManifestoWords text="chase the light." /></span>
+            <span className="ln"><ManifestoWords text="We wear the dark." accent="dark." /></span>
+          </h2>
+          <p className="manifesto-sub">
+            <ManifestoWords text="UMBRA is streetwear for people who move after midnight. Heavy cotton, clean cuts, no logos shouting for attention." />
+          </p>
+        </div>
       </section>
 
       <section className="section phase-section phase-3" id="lookbook" aria-labelledby="look-h">
