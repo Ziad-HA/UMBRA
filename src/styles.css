@@ -1076,7 +1076,7 @@ body::after {
 .nav-links a:hover { color: var(--ink); }
 .nav-links a[aria-current="page"] { color: var(--ink); }
 .nav-links a[aria-current="page"]::before { opacity: 1; transform: scale(1); }
-.nav-actions { justify-self: end; display: flex; align-items: center; gap: clamp(18px, 2.4vw, 32px); margin: 0; }
+.nav-actions { justify-self: end; display: flex; align-items: center; gap: clamp(26px, 3vw, 42px); margin: 0; }
 .nav-wishlist, .nav-cart {
   display: inline-flex; align-items: center; gap: 9px;
   min-height: 44px; padding: 4px 2px;
@@ -1085,6 +1085,14 @@ body::after {
   transition: color 0.25s ease;
 }
 .nav-wishlist:hover, .nav-cart:hover, .nav-wishlist[aria-current="page"] { color: var(--ink); }
+/* Old icon-button rules (.nav-cart span / .nav-wishlist span) squeezed the
+   text label itself into a 22px circle — the label is plain text, only
+   the count badge is a circle. */
+.nav-wishlist .nav-action-label, .nav-cart .nav-action-label {
+  display: inline; width: auto; height: auto;
+  border: 0; border-radius: 0;
+  font-size: inherit; letter-spacing: inherit;
+}
 .nav-badge {
   display: inline-grid; place-items: center;
   min-width: 23px; height: 23px; padding: 0 6px;

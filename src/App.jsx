@@ -231,7 +231,6 @@ export default function App() {
       <nav className="nav-links" aria-label="Primary">{links.map(([to, label]) => <AppLink key={to} to={to} aria-label={label} aria-current={path === to ? 'page' : undefined}><HyperText text={label} /></AppLink>)}</nav>
       <div className="nav-actions">
         <AppLink to="/wishlist" className="nav-wishlist" aria-current={path === '/wishlist' ? 'page' : undefined} aria-label={'Wishlist, ' + wishlist.length + ' items'}><span className="nav-action-label"><HyperText text="Wishlist" /></span> <span className={'nav-badge' + (wishlist.length ? ' has-items' : '')}>{wishlist.length}</span></AppLink>
-        <AppLink to="/shop" className="nav-shop" aria-label="Shop the drop"><HyperText text="Shop the drop" /> <span aria-hidden="true">↗</span></AppLink>
         <AppLink to="/cart" className="nav-cart" aria-label={'Shopping bag, ' + cartCount + ' items'} onClick={e => { e.preventDefault(); setCartOpen(true) }}><span className="nav-action-label"><HyperText text="Bag" /></span> <span className={'nav-badge' + (cartCount ? ' has-items' : '')}>{cartCount}</span></AppLink>
       </div>
       <button type="button" className={'nav-burger' + (menu ? ' open' : '')} aria-expanded={menu} aria-controls="site-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(v => !v)}><i /><i /></button>
