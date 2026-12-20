@@ -27,6 +27,21 @@ const PRODUCTS = [
   { slug: 'dusk-longsleeve', name: 'Dusk Longsleeve', note: 'Off-black / heavy', price: 'EGP 950', shape: 'tee', sizes: ['S','M','L','XL'] },
 ]
 
+const PHASES = [
+  { n: '01', name: 'First contact' },
+  { n: '02', name: 'The shadow deepens' },
+  { n: '03', name: 'Near totality' },
+]
+
+/* One eclipse disc: bone light, shadow crossing it by --shadow-x. */
+function EclipseDisc({ className = '', shadow = '55%' }) {
+  return <span className={'eclipse-disc ' + className} style={{ '--shadow-x': shadow }} aria-hidden="true"><i /></span>
+}
+
+function PhaseHead({ phase }) {
+  return <p className="phase-head label"><EclipseDisc shadow={phase === 0 ? '62%' : phase === 1 ? '30%' : '8%'} /> Phase {PHASES[phase].n} — {PHASES[phase].name}</p>
+}
+
 const LOOKS = [
   { cls: 'tall', cap: 'Look 01' },
   { cls: '', cap: 'Look 02' },
@@ -64,11 +79,30 @@ function Words({ text }) {
 export default function Sections({ addToCart, wishlist = [], toggleWishlist }) {
   const root = useRef(null)
   const [active, setActive] = useState(null)
+  const [phase, setPhase] = useState(0)
+  const [railOn, setRailOn] = useState(false)
   const close = useCallback(() => setActive(null), [])
 
   useGSAP(
     () => {
+      // Eclipse rail: shadow crosses the disc as the page darkens.
+      const rail = root.current
+      const setEclipse = (v) => rail?.style.setProperty('--eclipse', v.toFixed(3))
       const mm = gsap.matchMedia()
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        ScrollTrigger.create({
+          trigger: rail, start: 'top 75%', end: 'bottom bottom', scrub: true,
+          onToggle: (self) => setRailOn(self.isActive),
+          onUpdate: (self) => { setEclipse(self.progress); setPhase(Math.min(2, Math.floor(self.progress * 3))) },
+        })
+      })
+      mm.add('(prefers-reduced-motion: reduce)', () => {
+        // Static phases: rail appears per section without scrubbing.
+        gsap.utils.toArray('.phase-section').forEach((sec, i) => {
+          ScrollTrigger.create({ trigger: sec, start: 'top 60%', end: 'bottom 40%',
+            onToggle: (self) => { if (self.isActive) { setRailOn(true); setPhase(i); setEclipse(i / 2) } } })
+        })
+      })
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.set('.card', { opacity: 0, y: 40 })
         gsap.set('.manifesto-text .ln > span', { yPercent: 105 })
@@ -107,8 +141,14 @@ export default function Sections({ addToCart, wishlist = [], toggleWishlist }) {
   )
 
   return (
-    <div ref={root}>
-      <section className="section" id="drop" aria-labelledby="drop-h">
+    <div ref={root} className="eclipse-journey">
+      <div className={'phase-rail' + (railOn ? ' is-on' : '')} aria-hidden="true">
+        <EclipseDisc className="rail-disc" shadow="calc((1 - var(--eclipse, 0)) * 78%)" />
+        <span className="phase-rail-label label">Phase {PHASES[phase].n}</span>
+        <span className="phase-rail-track"><i /></span>
+      </div>
+      <section className="section phase-section phase-1" id="drop" aria-labelledby="drop-h">
+        <PhaseHead phase={0} />
         <div className="section-head">
           <h2 className="display reveal-words" id="drop-h"><Words text="Drop 01" /></h2>
           <span className="label">06 pieces / limited</span>
@@ -117,11 +157,14 @@ export default function Sections({ addToCart, wishlist = [], toggleWishlist }) {
         <div className="grid">
           {PRODUCTS.map((p, i) => (
             <article className="card" key={p.name}>
-              <button type="button" className="card-btn" onClick={() => setActive(p)} aria-label={`${p.name}, ${p.price}. View details`}>
+              <button type="button" className={'wishlist-toggle card-wishlist' + (wishlist.includes(p.slug) ? ' is-saved' : '')} aria-label={wishlist.includes(p.slug) ? `Remove ${p.name} from wishlist` : `Add ${p.name} to wishlist`} aria-pressed={wishlist.includes(p.slug)} onClick={() => toggleWishlist?.(p.slug, p.name)}>{wishlist.includes(p.slug) ? '♥' : '♡'}</button>
+              <button type="button" className="card-btn" onClick={() => setActive(p)} aria-label={`${p.name}, ${p.price}. Quick view`}>
                 <div className="card-media">
+                  <EclipseDisc className="card-eclipse" shadow={`${72 - i * 13}%`} />
                   <span className="card-index label" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{p.tag && <span className={`card-tag label ${p.tag === 'New' ? 'new' : ''}`}>{p.tag}</span>}
                   <Sil shape={p.shape} />
-                  <span className="card-view label" aria-hidden="true">View</span>
+                  <span className="card-phase label" aria-hidden="true">Phase {String(i + 1).padStart(2, '0')}</span>
+                  <span className="card-view label" aria-hidden="true">Quick view ↗</span>
                 </div>
                 <div className="card-meta">
                   <span>{p.name}<small>{p.note}</small></span>
@@ -133,7 +176,8 @@ export default function Sections({ addToCart, wishlist = [], toggleWishlist }) {
         </div>
       </section>
 
-      <section className="section manifesto" id="manifesto" aria-labelledby="man-h">
+      <section className="section manifesto phase-section phase-2" id="manifesto" aria-labelledby="man-h">
+        <PhaseHead phase={1} />
         <LogoMark className="manifesto-mark" />
         <p className="label" style={{ marginBottom: 28 }} id="man-h">Manifesto</p>
         <h2 className="display manifesto-text">
@@ -146,16 +190,17 @@ export default function Sections({ addToCart, wishlist = [], toggleWishlist }) {
         </p>
       </section>
 
-      <section className="section" id="lookbook" aria-labelledby="look-h">
+      <section className="section phase-section phase-3" id="lookbook" aria-labelledby="look-h">
+        <PhaseHead phase={2} />
         <div className="section-head">
           <h2 className="display reveal-words" id="look-h"><Words text="Lookbook" /></h2>
           <span className="label">Season 01</span>
         </div>
         <div className="look">
-          {LOOKS.map((l) => (
+          {LOOKS.map((l, i) => (
             <div className={`look-panel ${l.cls}`} key={l.cap}>
-              <div className="inner"><LogoMark className="look-mark" /><span className="display" aria-hidden="true">UMBRA</span></div>
-              <span className="look-cap label">{l.cap}</span>
+              <div className="inner"><EclipseDisc className="look-eclipse" shadow={`${58 - i * 24}%`} /><LogoMark className="look-mark" /><span className="display" aria-hidden="true">UMBRA</span></div>
+              <span className="look-cap label">{l.cap} · Phase {String(i + 1).padStart(2, '0')}</span>
             </div>
           ))}
         </div>

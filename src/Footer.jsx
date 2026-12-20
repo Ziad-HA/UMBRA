@@ -12,8 +12,9 @@ function NewsletterSignup() {
   </form>
 }
 export default function SiteFooter() {
-  return <footer className="site-footer">
-    <div className="footer-top">
+  return <footer className="site-footer phase-totality">
+    <p className="phase-head label footer-phase"><span className="eclipse-disc" style={{ '--shadow-x': '0%' }} aria-hidden="true"><i /></span> Phase 04 — Totality</p>
+      <div className="footer-top">
       <div className="footer-brand"><a className="footer-logo" href="/" data-route="true" aria-label="UMBRA home"><Logo /></a><a className="footer-word display" href="/" data-route="true" aria-hidden="true" tabIndex={-1}>UMBRA</a><p className="footer-tagline">Streetwear for after midnight.</p></div>
       <div className="footer-column"><p className="label">Explore</p><a href="/shop" data-route="true">Shop all pieces ↗</a><a href="/lookbook" data-route="true">Lookbook ↗</a><a href="/about" data-route="true">Our story ↗</a></div>
       <div className="footer-column"><p className="label">Help</p><a href="/cart" data-route="true">Shopping bag ↗</a><a href="/checkout" data-route="true">Checkout ↗</a>{SOCIAL.instagram && <a href={`https://instagram.com/${SOCIAL.instagram}`} target="_blank" rel="noreferrer">Contact us ↗</a>}</div>
