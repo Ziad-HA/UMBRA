@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
   <title id="title">UMBRA</title>
-  <desc id="desc">Geometric U eclipsed by a shadow disc, bone and muted taupe on near-black.</desc>
+  <desc id="desc">Faceted shield-U eclipsed off-centre by a shadow disc at the top right, bronze crescent rim and diamond point. Bone on near-black.</desc>
   <rect x="0" y="0" width="64" height="64" fill="#0B0B0A"/>
-  <mask id="umbra-favicon-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+  <mask id="umbra-eclipse-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
     <rect x="0" y="0" width="64" height="64" fill="#FFFFFF"/>
-    <circle cx="32" cy="14" r="12" fill="#000000"/>
+    <circle cx="47" cy="12" r="11" fill="#000000"/>
   </mask>
-  <path d="M12 10 V34 A20 20 0 0 0 52 34 V10 H41 V34 A9 9 0 0 1 23 34 V10 Z" fill="#ECE7DC" mask="url(#umbra-favicon-cut)"/>
-  <path d="M20 14 A12 12 0 0 0 44 14" fill="none" stroke="#9A8B74" stroke-width="2.5"/>
+  <path d="M11 6 H23 L25 32 L28 37 H36 L39 32 L41 14 H53 L51 40 L44 54 H20 L13 40 Z" fill="#ECE7DC" mask="url(#umbra-eclipse-cut)"/>
+  <path d="M41 21.2 A11 11 0 0 0 53 21.2" fill="none" stroke="#9A8B74" stroke-width="2.5"/>
+  <polygon points="32,43 34.5,46.5 32,50 29.5,46.5" fill="#9A8B74"/>
 </svg>

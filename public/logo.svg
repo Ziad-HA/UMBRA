@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 279 64" role="img" aria-labelledby="title desc">
   <title id="title">UMBRA</title>
-  <desc id="desc">UMBRA horizontal lockup: eclipse-U mark beside the UMBRA wordmark. Wordmark letterforms are converted to outline paths, so no font is required to render this file.</desc>
-  <mask id="umbra-logo-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+  <desc id="desc">Faceted shield-U eclipsed off-centre by a shadow disc at the top right, bronze crescent rim and diamond point. Bone on near-black.</desc>
+  <mask id="umbra-eclipse-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
     <rect x="0" y="0" width="64" height="64" fill="#FFFFFF"/>
-    <circle cx="32" cy="14" r="12" fill="#000000"/>
+    <circle cx="47" cy="12" r="11" fill="#000000"/>
   </mask>
-  <path d="M12 10 V34 A20 20 0 0 0 52 34 V10 H41 V34 A9 9 0 0 1 23 34 V10 Z" fill="#ECE7DC" mask="url(#umbra-logo-cut)"/>
-  <path d="M20 14 A12 12 0 0 0 44 14" fill="none" stroke="#9A8B74" stroke-width="2.5"/>
+  <path d="M11 6 H23 L25 32 L28 37 H36 L39 32 L41 14 H53 L51 40 L44 54 H20 L13 40 Z" fill="#ECE7DC" mask="url(#umbra-eclipse-cut)"/>
+  <path d="M41 21.2 A11 11 0 0 0 53 21.2" fill="none" stroke="#9A8B74" stroke-width="2.5"/>
+  <polygon points="32,43 34.5,46.5 32,50 29.5,46.5" fill="#9A8B74"/>
   <g fill="#ECE7DC">
     <path d="M111.0 35.92Q111.0 38.88 109.78 41.260000000000005Q108.56 43.64 106.1 45.019999999999996Q103.64 46.4 99.92 46.4Q94.64 46.4 91.88 43.5Q89.12 40.6 89.12 35.84V17.439999999999998H94.48V35.32Q94.48 38.84 95.9 40.44Q97.32 42.04 100.08 42.04Q103.0 42.04 104.3 40.3Q105.6 38.56 105.6 35.28V17.439999999999998H111.0Z"/>
     <path d="M142.08 46.0 135.12 22.599999999999998H134.96Q135.0 23.4 135.07999999999998 24.86Q135.16 26.32 135.22 28.02Q135.28 29.72 135.28 31.2V46.0H130.48000000000002V17.439999999999998H137.84L144.64000000000001 39.88H144.76L151.68 17.439999999999998H159.08V46.0H154.04000000000002V30.96Q154.04000000000002 29.6 154.08 27.98Q154.12 26.36 154.18 24.92Q154.24 23.48 154.32 22.64H154.16L147.0 46.0Z"/>

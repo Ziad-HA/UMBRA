@@ -1,22 +1,24 @@
 import { useId } from 'react'
 
-/* UMBRA identity: a geometric U eclipsed by a shadow disc.
-   Bone on near-black with a muted bronze corona rim — the same mark
-   ships as /logo.svg, /logo-mark.svg and /favicon.svg in public/. */
+/* UMBRA identity: a faceted shield-U — slanted pillars, chamfered base —
+   eclipsed off-centre by a shadow disc biting the top-right pillar.
+   Bronze crescent rim + diamond point; bone on near-black. The same
+   mark ships as /logo.svg, /logo-mark.svg and /favicon.svg in public/. */
 export function LogoMark({ className = '' }) {
   const maskId = useId().replace(/[^a-zA-Z0-9]/g, '')
   return (
     <svg className={className} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
       <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
         <rect x="0" y="0" width="64" height="64" fill="#fff" />
-        <circle cx="32" cy="14" r="12" fill="#000" />
+        <circle cx="47" cy="12" r="11" fill="#000" />
       </mask>
       <path
-        d="M12 10 V34 A20 20 0 0 0 52 34 V10 H41 V34 A9 9 0 0 1 23 34 V10 Z"
+        d="M11 6 H23 L25 32 L28 37 H36 L39 32 L41 14 H53 L51 40 L44 54 H20 L13 40 Z"
         fill="currentColor"
         mask={`url(#${maskId})`}
       />
-      <path d="M20 14 A12 12 0 0 0 44 14" fill="none" stroke="var(--bronze)" strokeWidth="2.5" />
+      <path d="M41 21.2 A11 11 0 0 0 53 21.2" fill="none" stroke="var(--bronze)" strokeWidth="2.5" />
+      <polygon points="32,43 34.5,46.5 32,50 29.5,46.5" fill="var(--bronze)" />
     </svg>
   )
 }
