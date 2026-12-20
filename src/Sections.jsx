@@ -3,6 +3,8 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import Countdown from './Countdown.jsx'
+import { EclipseDisc, PhaseHead, PhaseRail } from './Eclipse.jsx'
+import { cardShadow, phaseFromProgress } from './eclipse-config.js'
 import ProductModal from './ProductModal.jsx'
 import { LogoMark } from './Logo.jsx'
 import { SOCIAL } from './config.js'
@@ -26,21 +28,6 @@ const PRODUCTS = [
   { slug: 'night-cap', name: 'Night Cap', note: 'Black / one size', price: 'EGP 450', shape: 'cap', sizes: ['One size'] },
   { slug: 'dusk-longsleeve', name: 'Dusk Longsleeve', note: 'Off-black / heavy', price: 'EGP 950', shape: 'tee', sizes: ['S','M','L','XL'] },
 ]
-
-const PHASES = [
-  { n: '01', name: 'First contact' },
-  { n: '02', name: 'The shadow deepens' },
-  { n: '03', name: 'Near totality' },
-]
-
-/* One eclipse disc: bone light, shadow crossing it by --shadow-x. */
-function EclipseDisc({ className = '', shadow = '55%' }) {
-  return <span className={'eclipse-disc ' + className} style={{ '--shadow-x': shadow }} aria-hidden="true"><i /></span>
-}
-
-function PhaseHead({ phase }) {
-  return <p className="phase-head label"><EclipseDisc shadow={phase === 0 ? '62%' : phase === 1 ? '30%' : '8%'} /> Phase {PHASES[phase].n} — {PHASES[phase].name}</p>
-}
 
 const LOOKS = [
   { cls: 'tall', cap: 'Look 01' },
@@ -93,7 +80,7 @@ export default function Sections({ addToCart, wishlist = [], toggleWishlist }) {
         ScrollTrigger.create({
           trigger: rail, start: 'top 75%', end: 'bottom bottom', scrub: true,
           onToggle: (self) => setRailOn(self.isActive),
-          onUpdate: (self) => { setEclipse(self.progress); setPhase(Math.min(2, Math.floor(self.progress * 3))) },
+          onUpdate: (self) => { setEclipse(self.progress); setPhase(phaseFromProgress(self.progress)) },
         })
       })
       mm.add('(prefers-reduced-motion: reduce)', () => {
@@ -142,11 +129,7 @@ export default function Sections({ addToCart, wishlist = [], toggleWishlist }) {
 
   return (
     <div ref={root} className="eclipse-journey">
-      <div className={'phase-rail' + (railOn ? ' is-on' : '')} aria-hidden="true">
-        <EclipseDisc className="rail-disc" shadow="calc((1 - var(--eclipse, 0)) * 78%)" />
-        <span className="phase-rail-label label">Phase {PHASES[phase].n}</span>
-        <span className="phase-rail-track"><i /></span>
-      </div>
+      <PhaseRail phase={phase} on={railOn} />
       <section className="section phase-section phase-1" id="drop" aria-labelledby="drop-h">
         <PhaseHead phase={0} />
         <div className="section-head">
@@ -160,7 +143,7 @@ export default function Sections({ addToCart, wishlist = [], toggleWishlist }) {
               <button type="button" className={'wishlist-toggle card-wishlist' + (wishlist.includes(p.slug) ? ' is-saved' : '')} aria-label={wishlist.includes(p.slug) ? `Remove ${p.name} from wishlist` : `Add ${p.name} to wishlist`} aria-pressed={wishlist.includes(p.slug)} onClick={() => toggleWishlist?.(p.slug, p.name)}>{wishlist.includes(p.slug) ? '♥' : '♡'}</button>
               <button type="button" className="card-btn" onClick={() => setActive(p)} aria-label={`${p.name}, ${p.price}. Quick view`}>
                 <div className="card-media">
-                  <EclipseDisc className="card-eclipse" shadow={`${72 - i * 13}%`} />
+                  <EclipseDisc className="card-eclipse" shadow={cardShadow(i)} />
                   <span className="card-index label" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{p.tag && <span className={`card-tag label ${p.tag === 'New' ? 'new' : ''}`}>{p.tag}</span>}
                   <Sil shape={p.shape} />
                   <span className="card-phase label" aria-hidden="true">Phase {String(i + 1).padStart(2, '0')}</span>

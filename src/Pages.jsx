@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import Countdown from './Countdown.jsx'
 import { SOCIAL } from './config.js'
 import { LogoMark } from './Logo.jsx'
+import { EclipseDisc } from './Eclipse.jsx'
+import { cardShadow } from './eclipse-config.js'
 
 const SHAPES = {
   hoodie: 'M34 24 Q35 7 50 6 Q65 7 66 24 L88 44 L92 78 L82 80 L74 56 L72 91 L28 91 L26 56 L18 80 L8 78 L12 44 Z',
@@ -33,7 +35,7 @@ function ProductCard({ product, navigate, wishlist = [], toggleWishlist, onQuick
   return <article className="store-card">
     <button type="button" className={'wishlist-toggle' + (saved ? ' is-saved' : '')} aria-label={saved ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`} aria-pressed={saved} onClick={() => toggleWishlist?.(product.slug, product.name)}>{saved ? '♥' : '♡'}</button>
     <a href={`/product/${product.slug}`} data-route="true" className="store-card-link" onClick={(e) => { e.preventDefault(); navigate(`/product/${product.slug}`) }}>
-      <div className="store-card-media"><span className="eclipse-disc card-eclipse" style={{ '--shadow-x': `${72 - (index % 6) * 13}%` }} aria-hidden="true"><i /></span><span className="label store-card-index">{product.tag || product.category}</span><Garment shape={product.shape} /><span className="card-phase label" aria-hidden="true">Phase {String((index % 6) + 1).padStart(2, '0')}</span><span className="store-card-cta">View piece <b>↗</b></span></div>
+      <div className="store-card-media"><EclipseDisc className="card-eclipse" shadow={cardShadow(index)} /><span className="label store-card-index">{product.tag || product.category}</span><Garment shape={product.shape} /><span className="card-phase label" aria-hidden="true">Phase {String((index % 6) + 1).padStart(2, '0')}</span><span className="store-card-cta">View piece <b>↗</b></span></div>
       <div className="store-card-meta"><div><h3>{product.name}</h3><p>{product.note}</p></div><strong>{product.price}</strong></div>
     </a>
     {onQuickView && <button type="button" className="quick-view-button" aria-haspopup="dialog" aria-label={`Quick view ${product.name}`} onClick={() => onQuickView(product)}>Quick view ↗</button>}

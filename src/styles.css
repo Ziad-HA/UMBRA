@@ -1340,3 +1340,16 @@ button:active, .solid-btn:active, .ghost-btn:active { transform: scale(0.985); }
 @media (prefers-reduced-motion: reduce) {
   .phase-rail { transition: none; }
 }
+
+/* Phase darkness steps — tweak these four to change how dark
+   each section gets. Phase 01 lightest, totality darkest. */
+:root {
+  --phase-1-top: #14120e; --phase-1-bottom: #0c0b0a;
+  --phase-2-top: #0c0b0a; --phase-2-bottom: #070707;
+  --phase-3-top: #070707; --phase-3-bottom: #040404;
+  --phase-totality: #030303;
+}
+.phase-1 { background: linear-gradient(to bottom, var(--phase-1-top), var(--phase-1-bottom)); }
+.phase-2 { background: linear-gradient(to bottom, var(--phase-2-top), var(--phase-2-bottom)); }
+.phase-3 { background: linear-gradient(to bottom, var(--phase-3-top), var(--phase-3-bottom)); }
+.phase-totality { background: linear-gradient(to bottom, var(--phase-3-bottom), var(--phase-totality)) !important; }

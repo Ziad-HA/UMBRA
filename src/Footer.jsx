@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { SOCIAL } from './config.js'
 import Logo from './Logo.jsx'
+import { EclipseDisc } from './Eclipse.jsx'
 
 function NewsletterSignup() {
   const [email, setEmail] = useState('')
@@ -13,7 +14,7 @@ function NewsletterSignup() {
 }
 export default function SiteFooter() {
   return <footer className="site-footer phase-totality">
-    <p className="phase-head label footer-phase"><span className="eclipse-disc" style={{ '--shadow-x': '0%' }} aria-hidden="true"><i /></span> Phase 04 — Totality</p>
+    <p className="phase-head label footer-phase"><EclipseDisc shadow="0%" /> Phase 04 — Totality</p>
       <div className="footer-top">
       <div className="footer-brand"><a className="footer-logo" href="/" data-route="true" aria-label="UMBRA home"><Logo /></a><a className="footer-word display" href="/" data-route="true" aria-hidden="true" tabIndex={-1}>UMBRA</a><p className="footer-tagline">Streetwear for after midnight.</p></div>
       <div className="footer-column"><p className="label">Explore</p><a href="/shop" data-route="true">Shop all pieces ↗</a><a href="/lookbook" data-route="true">Lookbook ↗</a><a href="/about" data-route="true">Our story ↗</a></div>
