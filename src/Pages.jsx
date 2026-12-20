@@ -3,7 +3,7 @@ import Countdown from './Countdown.jsx'
 import { SOCIAL } from './config.js'
 import { LogoMark } from './Logo.jsx'
 import { EclipseDisc } from './Eclipse.jsx'
-import { cardShadow } from './eclipse-config.js'
+import { cardShadow } from './eclipse-config.jsx'
 
 const SHAPES = {
   hoodie: 'M34 24 Q35 7 50 6 Q65 7 66 24 L88 44 L92 78 L82 80 L74 56 L72 91 L28 91 L26 56 L18 80 L8 78 L12 44 Z',

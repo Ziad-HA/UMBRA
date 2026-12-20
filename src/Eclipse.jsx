@@ -1,6 +1,6 @@
-/* Eclipse phase components. Settings: eclipse-config.js.
+/* Eclipse phase components. Settings: eclipse-config.jsx.
    Styles: search "Eclipse phases" in styles.css. */
-import { PHASES, SHADOW_START } from './eclipse-config.js'
+import { PHASES, SHADOW_START } from './eclipse-config.jsx'
 
 /* One eclipse disc: bone light with a shadow disc crossing it.
    Pure CSS (see .eclipse-disc in styles.css), no images. */
