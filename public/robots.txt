@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://umbra-nine-chi.vercel.app/sitemap.xml
